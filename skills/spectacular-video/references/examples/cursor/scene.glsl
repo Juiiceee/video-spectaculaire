@@ -23,9 +23,9 @@ float solid(vec3 p,out int m){m=1;float d=p.y,a;
  for(int k=0;k<2;k++){vec4 w=k==0?uC:uD;if(w.w>0.&&!(k==1&&GL)){a=type3l(p-vec3(w.y,w.z,0),int(w.x),w.w,.17*w.w,.022,k*28,int(uArr[62+k].x));if(a<d){d=a;m=2;}}}
  return d;}
 float clear(vec3 p,out int m){m=1;if(uScene!=0||!GL)return 1e3;float d=cursor(p);if(uD.w>0.){float a=type3l(p-vec3(uD.y,uD.z,0),int(uD.x),uD.w,.17*uD.w,.03,28,int(uArr[63].x));if(a<d){d=a;m=2;}}return d;}
-vec3 absorb(int m,vec3 p){if(m==2)return vec3(1.7,.62,.10);return vec3(1.5,.55,.10)/uA.w;}
+vec3 absorb(int m,vec3 p){if(m==2)return vec3(.9,.34,.06);return vec3(1.5,.55,.10)/uA.w;}
 Mat material(int m,vec3 p,inout vec3 n){
- if(m==1)return Mat(setc(p.xz),.75,0.,vec3(0));
+ if(m==1){vec3 c=setc(p.xz);float r=length(p.xz-uE.xy);if(uScene==0&&(GL&&r<uE.z||uArr[61].w>.5&&r>uE.z))c=mix(c,INK*3.,step(abs(fract(p.x*.9)-.5),.17));return Mat(c,.75,0.,vec3(0));}   // stripes: glass only shows by what it bends
  if(m==2)return Mat(uArr[61].w>.5?vec3(.86,.83,.77):INK,.3,0.,vec3(0));
  if(m==4){float h=toC(p).y+.5;return Mat(hex(0xFF6A1A),.4,0.,mix(vec3(9.,2.2,.35),vec3(14.,7.,2.2),smoothstep(0.,1.,h))*uArr[61].y);}
  if(m==5){vec2 i=floor(p.xz/CE+.5);float k=h1(i.x*7.+i.y*13.+3.);vec3 c=k<.62?vec3(.84,.80,.72):k<.84?hex(0xFF5A1F):INK*1.5;return Mat(c,.28,0.,vec3(0));}

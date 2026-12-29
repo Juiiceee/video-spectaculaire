@@ -46,7 +46,7 @@ Motion helpers: `ss out inn io` (easings), `spr` (spring), `back pop` (anticipat
 Paint an `OffscreenCanvas` and send it with `up(0, canvas)`: a screen, a label, numbers. Read it in `material` with `texture(uTex0, uv)`. Only call `up` when the content changes. Small text that must stay readable belongs in `over`, always sharp.
 
 ## Making materials beautiful
-- **Light makes the material.** Glass and metal only show what they reflect: large bright panels with dark between them.
+- **Light makes the material.** Glass and metal only show what they reflect: large bright panels with dark between them. In a bright set, glass only shows by what it bends: put a pattern behind it (stripes on the floor, a word), or it reads as blue plastic.
 - **Bright worlds**: matt sets (.7 to .8), one clear sun with a small size for crisp shadows, soft `amb` in the colour of the set. Keep the sun under 1.8 or the floor burns out.
 - **The world changes colour** by a circle that grows from the point of impact, on the floor first, then in `bg`.
 - Milky or candy liquid: raise `absorb`. Floor in the dark: very dark colour, roughness .1 to .4.
@@ -59,8 +59,10 @@ Paint an `OffscreenCanvas` and send it with `up(0, canvas)`: a screen, a label, 
 - When you move a boundary between two shots, search for the old number everywhere: `FILM.cuts`, the `if(t<…)`, `over`, `music.py`. A leftover shows the wrong shot for a second.
 - Bright emitters clip: in fast motion their blurred shape looks dented. Dim them while they fly.
 - Two poses that jump within one image show up as a double exposure: declare the instant in `FILM.cuts`, or join the poses.
+- An object that spins turns around the point it is drawn from. If that is its foot, it dives under the floor: shift it so that it turns around its middle.
+- A film played on a screen must stop before its own next move, or the last image held is a blurred one.
 - A free uniform used for two things at once is the classic silent bug. Note what each one carries at the top of `scene.glsl`.
-- Measure with `stills` on one instant of each scene. Above 1 s per image at 48 samples, lighten it.
+- Measure with `stills` on one instant of each scene. About 2 s per image at final quality is normal; a scene well above the others deserves lightening.
 
 ## Full examples
-`references/examples/` holds two complete films: their `scene.glsl`, `film.js` and `music.py`. **avocado**: hard cuts, bright sets, a phone screen that is also a wall. **cursor**: one continuous take, a crowd by folded space, a lamp, letters moving one by one, the picture turned into code. To run one, copy `scene.glsl` and `film.js` into `stage/` and `music.py` next to it, then replace `@SKILLS@` in it with the folder that holds the skills. **cursor** also shows a film on a screen: it needs its frames as `stage/clip-a001.jpg`… (see the top of its `film.js`). Take techniques from them, never their ideas.
+`references/examples/` holds two complete films: their `scene.glsl`, `film.js` and `music.py`. **avocado**: hard cuts, bright sets, a phone screen that is also a wall. **cursor**: one continuous take, a crowd by folded space, a lamp, letters moving one by one, the picture turned into code. To run one, copy `scene.glsl` and `film.js` into `stage/` and `music.py` next to it, then replace `@SKILLS@` in it with the folder that holds the skills. **cursor** also shows a film on a screen: it needs its frames as `stage/clip-001.jpg`… (see the top of its `film.js`). Take techniques from them, never their ideas.

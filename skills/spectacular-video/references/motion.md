@@ -8,6 +8,7 @@
 - **One thing to watch.** When twenty objects change together, nobody sees anything. Follow one of them closely and let the others live around it.
 - **What repeats must grow.** Half a second into a repeated gesture, the eye has understood it: accelerate it, change the angle, or stop it.
 - **The payoff gets the time.** Critics always point at the same thing: long set-up, answer gone in half a second. Squeeze the first, hold the second.
+- **The proof is one gesture, full frame.** The real product shown small, in a frame, with three things to read, always loses to the toys around it. One action, as large as the picture, held a full second; the explanation comes after.
 - One take or hard cuts, but choose: a single tracking shot and a rapid montage are two different films.
 
 ## Gestures
