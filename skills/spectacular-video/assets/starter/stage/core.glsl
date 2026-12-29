@@ -23,7 +23,7 @@ float cyl(vec3 p,float r,float h,float e){vec2 q=vec2(length(p.xz)-r,abs(p.y)-h)
 float ell(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/b;}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.))-r;}
 // solid type. l: slot filled by type(l,...) in film.js, h: size of one em, z: half thickness, e: bevel. Centred on its own box, faces +z.
-float type2(vec2 p,int l,float h){vec4 t=uTy[l];vec2 q=p/h,b=t.xy*.5-.02,c=clamp(q,-b,b);float d=texture(uType,vec3((c.x+t.x*.5)*t.z,1.-(c.y+t.y*.5)*t.w,float(l))).r;return (d+length(q-c))*h;}
+float type2(vec2 p,int l,float h){vec4 t=uTy[l];vec2 q=p/h,b=t.xy*.5-.02,c=clamp(q,-b,b);float d=texture(uType,vec3((c.x+t.x*.5)*t.z,(t.y*.5-c.y)*t.w,float(l))).r;return (d+length(q-c))*h;}
 float type3(vec3 p,int l,float h,float z,float e){vec4 t=uTy[l];vec3 o=abs(p)-vec3(t.xy*.5*h,z);float far=length(max(o,0.));if(far>.25*h)return far+.02*h;vec2 w=vec2(type2(p.xy,l,h),abs(p.z)-z)+e;return min(max(w.x,w.y),0.)+length(max(w,0.))-e;}
 // softbox seen in direction d: centre c, up, half size s, edge softness
 float bx(vec3 d,vec3 c,vec3 up,vec2 s,float soft){c=normalize(c);vec3 r=normalize(cross(up,c)),u=cross(c,r);float z=dot(d,c);if(z<=0.)return 0.;vec2 q=abs(vec2(dot(d,r),dot(d,u))/z)-s;return smoothstep(soft,-soft,max(q.x,q.y));}
