@@ -20,16 +20,18 @@ const TW=2048,TH=512,TY=[];
 function type(l,s,{font="700 100px Film",gap=0,track=-.03,draw}={}){const key=s+font+gap+track+(draw||"");if(TY[l]&&TY[l].key===key)return TY[l];
  const c=new OffscreenCanvas(TW,TH),x=c.getContext("2d",{willReadFrequently:true});x.font=font;const M=x.measureText.bind(x),L=s.split("\n"),ls=(track+gap)*100;x.letterSpacing=ls+"px";
  const w=draw?draw.w:Math.max(...L.map(a=>M(a).width-ls))/100+.3,h=draw?draw.h:.92*L.length+.3,k=Math.min(TW/w,TH/h),pw=Math.floor(w*k),ph=Math.floor(h*k);
- x.setTransform(k/100,0,0,k/100,pw/2,ph/2);x.fillStyle="#fff";x.textBaseline="alphabetic";const at=[];
- if(draw)draw.f(x);else L.forEach((a,j)=>{const lw=M(a).width-ls;x.fillText(a,-lw/2,(j-(L.length-1)/2)*92+36);let q=-lw/2;for(const ch of a){const cw=M(ch).width-ls;at.push([(q+cw/2)/100,-(j-(L.length-1)/2)*.92]);q+=cw+ls}});
+ x.setTransform(k/100,0,0,k/100,pw/2,ph/2);x.fillStyle="#fff";x.textBaseline="alphabetic";const at=[],ed=[];
+ if(draw)draw.f(x);else L.forEach((a,j)=>{const lw=M(a).width-ls;x.fillText(a,-lw/2,(j-(L.length-1)/2)*92+36);let q=-lw/2;for(const ch of a){const cw=M(ch).width-ls;ed.push((q+cw+ls/2)/100);at.push([(q+cw/2)/100,-(j-(L.length-1)/2)*.92]);q+=cw+ls}});
  const im=x.getImageData(0,0,pw,ph).data,N=pw*ph,INF=1e9,edt=f=>{const n=Math.max(pw,ph),d=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1),q=new Float64Array(n);
   const one=(o,s,m)=>{for(let i=0;i<m;i++)q[i]=f[o+i*s];let k=0;v[0]=0;z[0]=-INF;z[1]=INF;for(let i=1;i<m;i++){let r;while((r=((q[i]+i*i)-(q[v[k]]+v[k]*v[k]))/(2*i-2*v[k]))<=z[k])k--;k++;v[k]=i;z[k]=r;z[k+1]=INF}k=0;for(let i=0;i<m;i++){while(z[k+1]<i)k++;f[o+i*s]=(i-v[k])**2+q[v[k]]}};
   for(let i=0;i<pw;i++)one(i,pw,ph);for(let j=0;j<ph;j++)one(j*pw,1,pw);return f};
  const a=new Float64Array(N),b=new Float64Array(N);for(let i=0;i<N;i++){const v=im[i*4+3]/255;a[i]=v>=1?0:v<=0?1e8:Math.max(0,.5-v)**2;b[i]=v<=0?0:v>=1?1e8:Math.max(0,v-.5)**2}edt(a);edt(b);
  const o=new Float32Array(TW*TH).fill(1);for(let j=0;j<ph;j++)for(let i=0;i<pw;i++){const n=j*pw+i;o[j*TW+i]=(Math.sqrt(a[n])-Math.sqrt(b[n]))/k}
  const g=window.g;g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D_ARRAY,TT);g.texSubImage3D(g.TEXTURE_2D_ARRAY,0,0,0,l,TW,TH,1,g.RED,g.FLOAT,o);
- return TY[l]={key,w:pw/k,h:ph/k,x:at.map(a=>a[0]),y:at.map(a=>a[1]),u:[pw/k,ph/k,k/TW,k/TH]}}
-const LOOK={exp:1,con:1,sat:1,film:0,bloom:.04,vig:.12,grain:.016,fringe:0,over:1,barrel:0,flash:0,tint:[1,1,1],lift:[0,0,0],flashc:[1,1,1]};
+ return TY[l]={key,w:pw/k,h:ph/k,x:at.map(a=>a[0]),y:at.map(a=>a[1]),e:ed,u:[pw/k,ph/k,k/TW,k/TH]}}
+// one row of uArr per letter for type3l. f(i,n) -> {y,turn,s}: lift in em, turn, size
+const letters=(l,f)=>TY[l].e.map((e,i,a)=>{const v=f(i,a.length);return[e,v.y||0,v.turn||0,v.s??1]});
+const LOOK={exp:1,con:1,sat:1,film:0,bloom:.04,vig:.12,grain:.016,fringe:0,over:1,barrel:0,flash:0,tint:[1,1,1],lift:[0,0,0],flashc:[1,1,1],code:[0,60,0,0],codec:[.5,.5]};
 async function init(q){const c=$("c");c.width=W*q;c.height=H*q;c.style.cssText="width:100%;height:100%";document.body.className=V?"v":"h";
  document.querySelectorAll("i").forEach(e=>e.innerHTML="<b>"+e.innerHTML+"</b>");await Promise.all([400,500,600,700,800,900].map(w=>document.fonts.load(w+" 40px Film")));await Promise.all([...document.fonts].map(f=>f.load()));await Promise.all([...document.images].map(i=>i.decode()));
  const g=window.g=c.getContext("webgl2",{preserveDrawingBuffer:true,antialias:false});if(!g||!g.getExtension("EXT_color_buffer_float")||!g.getExtension("EXT_float_blend"))throw Error("no float textures");g.getExtension("OES_texture_float_linear");
@@ -41,6 +43,11 @@ async function init(q){const c=$("c");c.width=W*q;c.height=H*q;c.style.cssText="
  window.A={t:tex(g.RGBA32F,c.width,c.height,8),f:g.createFramebuffer()};g.bindFramebuffer(g.FRAMEBUFFER,A.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,A.t,0);
  window.T=[0,1].map(()=>g.createTexture());window.OV=tex(g.RGBA8,c.width,c.height,1);const z=new OffscreenCanvas(4,4);z.getContext("2d");up(0,z);up(1,z);
  window.TT=g.createTexture();g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D_ARRAY,TT);g.texStorage3D(g.TEXTURE_2D_ARRAY,1,g.R16F,TW,TH,16);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D_ARRAY,k,v);
+ // code: 128 characters in a grid, and scene.glsl as a table of characters
+ const gl=new OffscreenCanvas(1024,1024),q2=gl.getContext("2d");q2.font="600 96px Film";q2.textAlign="center";q2.fillStyle="#fff";for(let i=33;i<127;i++)q2.fillText(String.fromCharCode(i),(i%16+.5)*64,((i/16|0)+.74)*128,62);
+ const tx=sc.replace(/\/\/.*/g,"").replace(/\s+/g," ").replace(/[^ -~]/g,""),SW=256,SH=Math.max(1,Math.floor(tx.length/SW)),sd=new Uint8Array(SW*SH);for(let i=0;i<sd.length;i++)sd[i]=tx.charCodeAt(i);
+ window.GL=g.createTexture();g.activeTexture(g.TEXTURE5);g.bindTexture(g.TEXTURE_2D,GL);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,gl);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+ window.SR=g.createTexture();g.activeTexture(g.TEXTURE6);g.bindTexture(g.TEXTURE_2D,SR);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage2D(g.TEXTURE_2D,0,g.R8,SW,SH,0,g.RED,g.UNSIGNED_BYTE,sd);g.pixelStorei(g.UNPACK_ALIGNMENT,4);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
  if(window.setup)await setup()}
 const loc=p=>{const g=window.g;return new Proxy({},{get:(o,n)=>o[n]??=g.getUniformLocation(p,n)})};
 // 2D drawing layer: over(x,t) is drawn at several instants and averaged, so it blurs like the rest
@@ -61,6 +68,6 @@ function frame(t,N){const g=window.g,w=$("c").width,h=$("c").height,sh=FILM.shut
   g.uniform4fv(L.uKey,v.key||[.4,1,.5,.06]);g.uniform3fv(L.uKeyC,v.keyc||[0,0,0]);g.uniform4fv(L.uWipe,v.wipe||z);g.uniform4fv(L.uWipe2,v.wipe2||z);g.drawArrays(g.TRIANGLES,0,3)});
   if(i%8===7)g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,px)}
  g.disable(g.BLEND);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,A.t);g.generateMipmap(g.TEXTURE_2D);g.bindFramebuffer(g.FRAMEBUFFER,null);g.useProgram(Q);
- const k={...LOOK,...FILM.look,...[U(clipT(t,t+sh/2))].flat()[0].look};g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,OV);g.uniform1i(K.uPrev,0);g.uniform1i(K.uOver,4);g.uniform2f(K.uRes,w,h);g.uniform1f(K.uT,t);
+ const k={...LOOK,...FILM.look,...[U(clipT(t,t+sh/2))].flat()[0].look};g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,OV);g.uniform1i(K.uPrev,0);g.uniform1i(K.uOver,4);g.uniform1i(K.uGly,5);g.uniform1i(K.uSrc,6);g.uniform4fv(K.uCode,k.code);g.uniform4f(K.uCodeC,...k.codec,0,0);g.uniform2f(K.uRes,w,h);g.uniform1f(K.uT,t);
  g.uniform4f(K.uL0,k.exp,k.con,k.sat,k.film);g.uniform4f(K.uL1,k.bloom,k.vig,k.grain,k.fringe);g.uniform4f(K.uL2,window.over?k.over:0,k.barrel,k.flash,0);g.uniform3fv(K.uTint,k.tint);g.uniform3fv(K.uLift,k.lift);g.uniform3fv(K.uFlash,k.flashc);
  g.drawArrays(g.TRIANGLES,0,3);g.finish();if(window.dom)dom(t)}

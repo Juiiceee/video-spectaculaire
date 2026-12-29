@@ -50,7 +50,8 @@ def build(d,snd,v):
     print(f"{o}\n{n} images, {dur} s, {o.stat().st_size/1e6:.0f} MB, {I} LUFS, peak {pk} dB, colour {x} -> {y} | "+("OK" if not bad else "FIX: "+"; ".join(bad)));sheet(src,60)
 def raw(f,w,h,fps,fmt="rgb24"):
     import numpy as np
-    b=subprocess.run(["ffmpeg","-v","error","-i",str(f),"-vf",f"scale={w}:{h}:flags=area,format={fmt}","-r",str(fps),"-f","rawvideo","-"],capture_output=True).stdout
+    q=run("ffprobe","-v","error","-select_streams","v","-show_entries","stream=r_frame_rate","-of","csv=p=0",f).strip().strip(",").split("/");k=max(1,round(int(q[0])/int(q[1])/fps))   # one image in k: the time shown is the true one
+    b=subprocess.run(["ffmpeg","-v","error","-i",str(f),"-vf",f"select=not(mod(n\\,{k})),scale={w}:{h}:flags=area,format={fmt}","-fps_mode","passthrough","-f","rawvideo","-"],capture_output=True).stdout
     return np.frombuffer(b,np.uint8).reshape(-1,h,w,3).astype(int)
 def strip(f,a,b,fps=60):
     n=int(round((float(b)-float(a))*float(fps)))+1;o=f.with_name(f"strip-{f.stem}-{float(a):.2f}.png");ff("-v","error","-ss",a,"-i",f,"-vf",f"fps={fps},scale=480:-2,tile=5x{-(-n//5)}:padding=4","-frames:v",1,o);print(o)

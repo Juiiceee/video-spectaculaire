@@ -18,41 +18,40 @@ Read the project: README, screens, real data, logo, colours, typeface. Change no
 
 Everything the film claims must be true. If a piece of data is staged (invented name, example), tell the user.
 
-## 2. Pitch 2 or 3 ideas, then wait for a choice
-Each idea fits in a few lines: the object we follow, the material, the mood, the sequence with its seconds, the last image. Say which one you prefer. When the user gives a mood or references, translate them into material, light, rhythm and music, not only colours. Extract frames from their videos with ffmpeg and study them: take the principles, never the shots.
+## 2. Find the idea, pitch the best, wait for a choice
+Write **at least ten different leads**, one line each. Cross out the ones anyone would think of first (the product's obvious accessory, a glowing object on black, a camera flying around a phone). Take the three strongest, and render one still of each before you fall in love with one.
 
-A good idea follows these rules:
-- **One object** followed from start to finish. It transforms; it is not replaced.
-- **A material of its own**, drawn from the subject (wine, paper, light, metal, fabric…) and not yet in the notebook.
-- **Every transition has a visible cause**: an impact, a fall, passing through something. A plain fade is a confession.
-- **The product is really there**: its data, its screens, its shapes, melted into the material.
-- **It would not work for another project.** If you can swap the logo and change nothing else, keep looking.
+A lead is strong when:
+- it fits in **one sentence people would repeat**, and that sentence only works for this product. Swap the logo: if the film still works, keep looking;
+- it is **understood without sound and without knowing the product**. Start from something everybody has lived (a fruit that ripens the minute you look away, somebody giving orders), then turn it towards the product;
+- it has a **reversal or a joke**, and an ending that answers the beginning;
+- its **material and palette** are not in the notebook. Dark, glossy and glowing is the default look of generated videos: only go there for a reason;
+- the product is **really there**: its data, its screens, its shapes.
 
-Length: 15 to 20 s for a big announcement, 6 to 10 s for a small one. A strong shot in the first second, one sentence on screen at a time, a real ending on the logo.
+Pitch 2 or 3 in a few lines each: the sentence, the material, the sequence with its seconds, the last image, and the one shot that makes people ask how it was done. Say which you prefer and why. When the user gives references, extract frames with ffmpeg and study them: take the principles, never the shots.
 
-## 3. Stills, shown before anything moves
+Length: 15 to 20 s for a big announcement, 6 to 10 s for a small one.
+
+## 3. Write the score, then the timeline
+Before any animation, write one table, second by second: what we see, the shot scale, the text, the **energy from 1 to 5**, the sound of the gesture. The film needs a hook in the first second, a climb, a moment held in the air, **one** peak, a fall and a final surprise. If two neighbours in the table look alike, change one: scale, angle, light, colour or speed. If the energy column is flat, no music will save it. The craft is in `references/motion.md`; read it here.
+
+## 4. Stills, shown before anything moves
 ```
 python3 <skill>/scripts/film.py new <folder>
 ```
-Put the folder outside the repository being filmed, unless told otherwise. Read `references/engine.md`, then write `stage/scene.glsl` (shapes, materials, lights), `stage/film.js` (timeline) and the text in `stage/index.html`.
+Put the folder outside the repository being filmed. Read `references/engine.md`, then write `stage/scene.glsl` (shapes, materials, light) and `stage/film.js` (timeline, type).
 
-Render 3 or 4 key moments with `node render.js stills 0.8,4,9`, **look at them yourself**, fix them, and only show what you would be proud of. The user approves the look here, because redoing it later costs far more.
+Render the key moments with `node render.js stills 0.8,4,9`, **look at them yourself**, fix them, and only show what you would be proud of. The user approves the look here, because redoing it later costs far more.
 
-## 4. Moving draft with music
-1. Put the picture's impacts on the beat (120 BPM: one beat = 0.5 s).
-2. Run `node render.js draft`, then `film.py sheet <folder> draft`, and look at the contact sheet. For fast passages, render closely spaced stills.
-3. Make 2 or 3 musical moods with the **soundtrack** skill, as `sounds/1-name.m4a`, `sounds/2-name.m4a`…
-4. Run `film.py choose <folder>`, then open `choose.html` for the user.
+## 5. Moving draft with sound
+1. `node render.js draft`, then **look at the motion**, not only at pretty instants: `film.py strip <video> from to` on every transition and impact, `film.py curve <video>` for dead passages, flat light and flat sound.
+2. Make 2 or 3 truly different soundtracks with the **soundtrack** skill, from the same score, as `sounds/1-name.m4a`, `sounds/2-name.m4a`…
+3. Have the film judged by fresh eyes: `references/critique.md`. Fix the most serious point, then ask another newcomer. Two rounds without progress mean the idea is weak: go back to step 2.
+4. `film.py choose <folder>`, then open `choose.html` for the user. Ask what bothers them and at which second. Tell them you cannot hear the sound, and which seconds deserve their ears.
 
-Ask what bothers them, and at which second. Tell them you cannot hear the sound. When they criticise a passage, look for the cause: "the dot is too far left" may also mean "there is nothing behind it". Fix picture and music together.
+After a change, redo only that passage: `node render.js draft from to`. When someone criticises a moment, look for the cause: "the dot is too far left" may also mean "there is nothing behind it".
 
-Rules that hold for almost every film:
-- the thing that matters sits close to the centre;
-- nothing floats in a void: it needs a ground, a ring, a line, something behind it;
-- when an element moves, what it measures changes too;
-- the music never stops dead in the middle.
-
-## 5. Final render
+## 6. Final render
 First measure the time per frame with `node render.js stills` on one instant of each scene, and announce a computed duration. A scene above 1 s per frame deserves to be lightened (see `engine.md`).
 
 Run `node render.js final` in the background, then `film.py build <folder> sounds/<choice>.m4a`. The script prints `OK` or `FIX`: fix every `FIX`. Then look at the contact sheet and a few full-size frames:
@@ -63,10 +62,10 @@ Run `node render.js final` in the background, then `film.py build <folder> sound
 
 **Vertical** (TikTok, Reels, Shorts): add `v` at the end of each command. Really reframe, with `V` in `film.js` and `.v` in the CSS, and keep text away from the top, bottom and right edge, which the apps cover with buttons. Ask which formats are wanted before the final render.
 
-## 6. Deliver
+## 7. Deliver
 Give the path of the video, a short post in the user's own tone, what is staged, and a reminder to check the licence of the sounds. The user does the publishing.
 
-## 7. Keep the notebook
+## 8. Keep the notebook
 Update `notebook.md` as soon as the user has given an opinion: it is what makes the next video better.
 - their feedback, turned into a general rule with its reason;
 - the idea, material and music used, so they are not repeated;
