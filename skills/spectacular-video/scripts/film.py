@@ -1,6 +1,9 @@
 """python3 film.py new <folder>                    copy the starting kit and install it
 python3 film.py sheet <folder> draft|final [v]      contact sheet, 2 images per second -> sheet.png
 python3 film.py choose <folder> [v]                 draft frames + every sounds/*.m4a -> choose.html
+python3 film.py strip <video> <from> <to> [fps]        every frame of a passage side by side -> strip.png next to the video
+python3 film.py curve <video>                          motion, light, colour and loudness second by second, dead passages -> curve.png
+python3 film.py compare <video A> <video B>            the two films one above the other, 3 images per second -> compare.png
 python3 film.py build <folder> <sound.m4a> [v]      final frames + sound -> film.mp4, then checks it"""
 import json,os,re,shutil,subprocess,sys
 from pathlib import Path
@@ -44,12 +47,54 @@ def build(d,snd,v):
     i=n//2;x,y=mean(src/f"{i:05d}.jpg"),mean(o,"-ss",f"{(i-.5)/60:.4f}")
     if max(abs(a-b) for a,b in zip(x,y))>3:bad.append(f"colours moved {x} -> {y}")
     print(f"{o}\n{n} images, {dur} s, {o.stat().st_size/1e6:.0f} MB, {I} LUFS, peak {pk} dB, colour {x} -> {y} | "+("OK" if not bad else "FIX: "+"; ".join(bad)));sheet(src,60)
+def raw(f,w,h,fps,fmt="rgb24"):
+    import numpy as np
+    b=subprocess.run(["ffmpeg","-v","error","-i",str(f),"-vf",f"scale={w}:{h}:flags=area,format={fmt}","-r",str(fps),"-f","rawvideo","-"],capture_output=True).stdout
+    return np.frombuffer(b,np.uint8).reshape(-1,h,w,3).astype(int)
+def strip(f,a,b,fps=60):
+    n=int(round((float(b)-float(a))*float(fps)))+1;o=f.with_name(f"strip-{f.stem}-{float(a):.2f}.png");ff("-v","error","-ss",a,"-i",f,"-vf",f"fps={fps},scale=480:-2,tile=5x{-(-n//5)}:padding=4","-frames:v",1,o);print(o)
+def compare(a,b):
+    P=[]
+    for f in(a,b):
+        d=float(run("ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f));P.append(f"fps=3,scale=320:180:force_original_aspect_ratio=decrease,pad=320:180,tile=8x{-(-int(d*3)//8)}:padding=3")
+    o=a.with_name("compare.png");ff("-v","error","-i",a,"-i",b,"-filter_complex",f"[0]{P[0]}[x];[1]{P[1]}[y];[x][y]vstack=2" if P[0]==P[1] else f"[0]{P[0]}[x];[1]{P[1]},pad=iw:ih+30:0:30:red[y];[x][y]vstack=2","-frames:v",1,o);print(o,"(A above, B below)")
+def curve(f):
+    import colorsys,numpy as np
+    from PIL import Image,ImageDraw
+    F=30;x=raw(f,192,108,F);d=(np.abs(np.diff(x,axis=0)).max(3)>6).mean((1,2))*100;lum=(x@[.2126,.7152,.0722]).mean((1,2));n=len(x)
+    cut=[i for i in range(len(d)) if d[i]>55 and d[i]>4*max(np.median(d[max(0,i-6):i+7]),1)]                      # one frame far above its neighbours
+    L=ff("-i",f,"-af","ebur128","-f","null","-") if "Audio:" in subprocess.run(["ffmpeg","-i",str(f)],capture_output=True,text=True).stderr else "";M=np.array([[float(a),float(b)] for a,b in re.findall(r"t: *([\d.]+) .*?M: *(-?[\d.]+)",L)]) if L else np.zeros((0,2))
+    print("  s  motion%  peak%  light  loudness  main colour");bad=[];S=int(np.ceil(n/F));loud=[]
+    for s in range(S):
+        a=d[s*F:s*F+F];y=x[s*F:s*F+F].reshape(-1,3);h=np.bincount((y//32)@[64,8,1],minlength=512).argmax();c=y[(y//32)@[64,8,1]==h].mean(0).astype(int);m=M[(M[:,0]>=s)&(M[:,0]<s+1),1];m=m.max() if len(m) else -99;loud.append(m)
+        print(f"{s:3d} {a.mean():7.1f} {a.max() if len(a) else 0:7.1f} {lum[s*F:s*F+F].mean():6.0f} {m:8.1f}   #{c[0]:02x}{c[1]:02x}{c[2]:02x}")
+    r=np.convolve(d,np.ones(F)/F,"valid");i=0
+    while i<len(r):
+        if r[i]<1.5:
+            j=i
+            while j<len(r) and r[j]<1.5:j+=1
+            if j/F<n/F-2.2:bad.append(f"almost nothing moves from {i/F:.1f} to {(j+F)/F:.1f} s")
+            i=j
+        i+=1
+    m=np.array([v for v in loud if v>-60])
+    if len(m)>5 and np.percentile(m,90)-np.percentile(m,20)<3:bad.append(f"flat sound: loud and quiet seconds are only {np.percentile(m,90)-np.percentile(m,20):.1f} dB apart")
+    if len(loud) and loud[0]<-50 and len(M):bad.append("the first second is silent")
+    if lum.max()-lum.min()<40:bad.append("the light never changes")
+    print("hard cuts:",", ".join(f"{(i+1)/F:.2f}" for i in cut) or "none","| LOOK AT: "+"; ".join(bad) if bad else "| nothing flagged (this says it moves, not that it is good)")
+    k=max(60,1500//S);W=S*k;I=Image.new("RGB",(W,420),(16,16,18));D=ImageDraw.Draw(I);X=lambda t:t/F*k
+    for s in range(S):D.line([(s*k,0),(s*k,420)],fill=(48,48,52));D.text((s*k+4,404),str(s),fill=(170,170,170));I.paste(Image.fromarray(x[min(n-1,s*F+F//2)].astype(np.uint8)).resize((k,k*108//192)),(s*k,0))
+    D.line([(X(i),390-min(60,v)*4) for i,v in enumerate(d)],fill=(255,150,60),width=2);D.line([(X(i),390-v) for i,v in enumerate(lum)],fill=(120,200,255),width=2)
+    if len(M):D.line([(t*k,390-max(0,(v+45))*6) for t,v in M],fill=(120,255,140),width=2)
+    D.text((6,150),"orange motion  blue light  green loudness",fill=(220,220,220));o=f.with_name(f"curve-{f.stem}.png");I.save(o);print(o)
 a=sys.argv[1:];v="-v" if a and a[-1]=="v" else "";a=a[:-1] if v else a
-if len(a)<2 or a[0] not in("new","sheet","choose","build"):sys.exit(__doc__)
+if len(a)<2 or a[0] not in("new","sheet","strip","curve","compare","choose","build"):sys.exit(__doc__)
 d=Path(a[1]).resolve()
 if a[0]=="new":
     if d.exists():sys.exit(f"{d} already exists")
-    shutil.copytree(KIT,d,ignore=shutil.ignore_patterns("choose.html"));run("npm","install","--silent","--prefix",d);print(d)
+    shutil.copytree(KIT,d,ignore=shutil.ignore_patterns("choose.html"));m=d/"music.py";m.write_text(m.read_text().replace("@SKILLS@",str(Path(__file__).resolve().parents[2])));run("npm","install","--silent","--prefix",d);print(d)
+elif a[0]=="strip":strip(d,*a[2:])
+elif a[0]=="curve":curve(d)
+elif a[0]=="compare":compare(d,Path(a[2]).resolve())
 elif a[0]=="sheet":sheet(d/(a[2]+v),30 if a[2]=="draft" else 60)
 elif a[0]=="choose":choose(d,v)
 else:build(d,Path(a[2]).resolve(),v)

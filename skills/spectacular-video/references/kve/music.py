@@ -1,4 +1,4 @@
-import os,sys;sys.path.insert(0,os.path.expanduser("~/.claude/skills/soundtrack/scripts"))
+import os,sys;sys.path.insert(0,"<skills>/soundtrack/scripts")
 from soundtrack import *
 HIT=[4,4.5,5,5.25,5.5,5.75,6]+[6.125+i*.125 for i in range(12)];O=16000
 # the wine drains at 10 and the music sinks with it; it comes back up as the drop falls into the glass at 14
