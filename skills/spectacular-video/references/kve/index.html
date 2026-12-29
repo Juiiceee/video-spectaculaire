@@ -1,0 +1,77 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:Geist;src:url(geist.woff2);font-weight:100 900}
+*{margin:0}body{background:#000;width:1920px;height:1080px;overflow:hidden;font-family:Geist;color:#fafafa}canvas{position:absolute;inset:0}
+.o{position:absolute;display:none}
+#o2{left:150px;top:66px}#o2 .n{font-weight:600;font-size:270px;letter-spacing:-.05em;line-height:.82;display:flex;align-items:baseline;gap:26px}#o2 .n span{font-size:92px;color:#98989f;letter-spacing:-.04em}
+#o2 p{font-weight:600;font-size:52px;letter-spacing:-.035em;margin-top:38px}#o2 p b{color:#ff5f7c;font-weight:700}
+#o3{left:918px;top:394px}#o3 .l{width:560px;height:206px;overflow:hidden;position:relative}#o3 img{position:absolute;height:206px;left:-285px}
+#o3 p{font-size:42px;font-weight:500;letter-spacing:-.03em;margin-top:40px;color:#c6c6ca}
+i{font-style:normal;display:block;overflow:hidden;padding:.04em 0 .16em;margin-bottom:-.16em}i>b{display:block;font-weight:inherit}
+#o0{left:1225px;top:446px}#o0 h1{font-size:76px;font-weight:600;letter-spacing:-.045em;line-height:1.08}#o1{right:96px;bottom:70px}#o1 h1{font-size:72px;font-weight:600;letter-spacing:-.045em}
+#o4{left:918px;top:330px;width:820px}#o4 h2{font-size:76px;font-weight:600;letter-spacing:-.045em}.f{margin-top:30px;height:104px;border-radius:28px;background:#17171a;border:2px solid #28282c;display:flex;align-items:center;padding:0 36px;font-size:42px;letter-spacing:-.02em}.f u{width:3px;height:48px;background:#ff5f7c;margin-left:4px}
+#an{margin-top:40px}#an h3{font-size:60px;font-weight:600;letter-spacing:-.04em}#an p{font-size:34px;color:#c6c6ca;margin-top:14px;display:flex;align-items:center}#an s{width:6px;height:6px;border-radius:9px;background:#55555a;margin:0 20px}#an em{width:16px;height:16px;border-radius:9px;background:#5cc48a;margin-right:12px}
+#o3 .g{font-size:30px;color:#ff5f7c;margin-top:22px}</style><canvas id=c ></canvas>
+<div class=o id=o0><h1><i>What are we</i><i>opening tonight?</i></h1></div>
+<div class=o id=o1><h1><i>Your whole cellar.</i></h1></div>
+<div class=o id=o2><div class=n><b id=cnt>15</b><span>/ 19</span></div><p>ready to drink in <b id=yr>2026</b></p></div>
+<div class=o id=o4><h2><i>What's for dinner?</i></h2><div class=f><span id=ty></span><u id=cu></u></div><div id=an><h3><i>Domaine Brindelune</i></h3><p>Cornas 2014<s></s><em></em>Ready<s></s>Rack A1</p></div></div>
+<div class=o id=o3><div class=l><img src=kve-logo-creme.svg></div><p><i>Know what to open tonight.</i></p><p class=g><i>github.com/Juiiceee/kve</i></p></div>
+<script>
+// ---------- timeline: 120 BPM, one beat = .5 s ----------
+const IM=2,HIT=[4,4.5,5,5.25,5.5,5.75,6,...Array.from({length:12},(_,i)=>6.125+i*.125)],LAND=14,DUR=17;
+const RK=[...Array(24)].map((_,i)=>i<11?i:i>12&&i<21?i-2:99),rank=k=>Math.max(0,Math.min(19,Math.floor(k)+1));
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mx=(a,b,k)=>a+(b-a)*k,mv=(a,b,k)=>a.map((v,i)=>mx(v,b[i],k));
+const out=(x)=>1-Math.pow(1-cl(x),4),inn=x=>Math.pow(cl(x),3),spr=(t,f=9,d=6)=>t<0?0:1-Math.exp(-d*t)*Math.cos(f*t);
+const prog=t=>{if(t<HIT[0])return(t-HIT[0])*2.2;for(let i=0;i<18;i++)if(t<HIT[i+1])return i+(t-HIT[i])/(HIT[i+1]-HIT[i]);return 18+(t-HIT[18])/.35};
+// cursor on the curve: 2027 -> 2041, the middle of the chart. ready(y) = the same curve the liquid draws, out of 19
+const yearAt=t=>t<8.7?2026:2027+14*ss(8.75,9.5,t),curX=t=>(yearAt(t)-2026)/30*6.4-3.2;
+const ready=y=>{const u=y-2026;let h=mx(15/19,1,ss(0,1.2,u));h=mx(h,12/19,ss(9,11,u));return Math.round(19*h)};
+function U(t){
+ if(t<3.55){const u=t-IM,z=ss(1.15,1.95,t),w=1.12+.10*Math.sin(t*9)*Math.exp(-t*.9);
+  const y=u<0?(t<1.35?.93+.012*Math.sin(t*3):.93-.93*Math.pow((t-1.35)/.65,2)):1.3+1.55*(u-.72)-.55*(u-.72)**2;
+  const jet=u<.18?0:1.32*Math.sin(Math.PI*cl((u-.18)/1.35)),f=ss(.62,1.25,u);
+  return{s:0,t,A:[u,y,jet,u<0?.15:u>.72?.15:0],B:[ss(1.45,1.9,t)*(1-ss(1,1.45,u)),0,0,w],ro:[0,mx(mx(.95,1.12,z),y+.2,f),5.4],ta:[0,mx(mx(.93,.72,z),y,f),0],cam:[mx(5.6,1.75,z)+.12*ss(0,1.2,t),.03]}}
+ if(t<8){const k=prog(t),e=cl(-k,0,9),y=.12+e*.55+e*e*.16,a=ss(3.75,5.6,t),b=inn((t-7.3)/.63);
+  let ta=mv([-2.5,Math.max(y,.1),-1.5],[.12,.12,.02],a),dir=[-2.22,5.18,5.98],n=mx(.66,1.03-.03*ss(5,7.3,t),a);ta=mv(ta,[.5,.12,-1.5],ss(7.3,7.8,t));n=mx(n,.05,b);
+  return{s:1,t:k,A:[0,0,0,0],B:[ss(3.6,4.05,t),0,0,1.15],ro:ta.map((v,i)=>v+dir[i]*n),ta,cam:[1.66,.04*n]}}
+ if(t<13.45){const u=t-8,dr=inn((t-10.05)/.75),fall=t>13.1?6*(t-13.1)**2*0:0;
+  return{s:2,t,A:[5.4*(1-spr(u,5,4.6))-9*dr,.16*Math.exp(-u*1.5)*ss(0,.4,u)+.10*dr,curX(t),spr(u-.68,12,7)],B:[mx(5.5,3.2,out(u/.8)),t>9.4?.40*ss(9.4,9.9,t):0,1.62+.02*Math.sin(t*2.4),1.10+.13*Math.sin((t-10.5)*11)*Math.exp(-Math.max(0,t-10.5)*2)],ro:[.9*(1-ss(9.8,10.8,t)),1.9,8.4],ta:[0,1.62,0],cam:[1.95+.06*(u/5.4),.025]}}
+ const u=t-LAND,R=u<0?0:out(u/.45),hr=.64*spr(u-.18,7,5.5),an=Math.PI*.75-5.2*Math.exp(-Math.max(0,u-.1)*2.6),of=.30*ss(.1,.7,u);
+ return{s:3,t:t,A:[R*(1+.0*u),Math.max(0,hr),Math.cos(an)*of,Math.sin(an)*of],B:[u<0?.2:0,3.2*(1-cl((t-13.45)/.55)**2)+.1,0,1],ro:[1.55,7.6,.55*ss(14,15.5,t)+.02],ta:[1.55,0,0],cam:[2.05+.05*cl(u/3),0]}}
+const YR=["14","11","11","11","11","11","85","85","85","14","14",0,0,"98","15","15","15","15","08","08","05",0,0,0],ST="GPPPPPGGGGG  GWWWWGGG   ",SC={G:"#5cc48a",P:"#f0bf4c",W:"#86a5e8"};
+async function init(q){c.width=1920*q;c.height=1080*q;c.style.cssText='width:1920px;height:1080px';await document.fonts.load("600 40px Geist");await document.fonts.load("500 40px Geist");
+ const g=window.g=c.getContext("webgl2",{preserveDrawingBuffer:true,antialias:false});if(!g.getExtension("EXT_color_buffer_float"))throw Error("no float");g.getExtension("OES_texture_float_linear");
+ const dbg=g.getExtension("WEBGL_debug_renderer_info");window.gpu=g.getParameter(dbg.UNMASKED_RENDERER_WEBGL);
+ const vs="#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1);gl_Position=vec4(p,0,1);}";
+ const mk=async f=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,(await(await fetch(f)).text()).trim()]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(f+g.getShaderInfoLog(h));g.attachShader(p,h)}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));return p};
+ window.P=await mk("scene.frag");window.Q=await mk("post.frag");
+ window.A=[0,1].map(()=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,8,g.RGBA32F,c.width,c.height);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);const f=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);return{t,f}});
+ window.T=[0,1].map(()=>g.createTexture());}
+function up(i,cv){g.activeTexture(g.TEXTURE1+i);g.bindTexture(g.TEXTURE_2D,T[i]);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,cv);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)}
+function ui(t){const W=2880,k=400,H=2136,a=new OffscreenCanvas(W,H),x=a.getContext("2d"),X=v=>(v+3.6)*k,Z=v=>(v+3.1)*k;
+ const n=rank(t);x.fillStyle="#fafafa";x.font="600 150px Geist";x.letterSpacing="-5px";x.textBaseline="middle";x.fillText("Rack",X(-3.2),Z(-2.55));
+ x.letterSpacing="0px";x.fillStyle="#98989f";x.font="600 150px Geist";x.textAlign="right";x.fillText(n+"/24",X(3.2),Z(-2.55));x.textAlign="center";x.font="500 62px Geist";
+ for(let i=0;i<6;i++)x.fillText(i+1,X(i-2.5),Z(-2.12));for(let i=0;i<4;i++)x.fillText("ABCD"[i],X(-3.22),Z(i-1.5));
+ YR.forEach((y,i)=>{if(!y||RK[i]>t)return;x.strokeStyle=SC[ST[i]];x.lineWidth=13;x.beginPath();x.arc(X(i%6-2.5),Z((i/6|0)-1.5),.455*k,0,7);x.stroke()});up(0,a);
+ const b=new OffscreenCanvas(1800,1200),q=b.getContext("2d");q.font="600 92px Geist";q.textAlign="center";q.textBaseline="middle";q.fillStyle="#fff";YR.forEach((y,i)=>y&&q.fillText("’"+y,(i%6+.5)*300,((i/6|0)+.5)*300+4));up(1,b)}
+
+// text: each line rises out of its own mask
+document.querySelectorAll("i").forEach(e=>e.innerHTML="<b>"+e.innerHTML+"</b>");
+const lines=(id,t,a,b)=>{const o=document.getElementById(id);o.style.display=t>=a&&t<b+.3?"block":"none";o.querySelectorAll("i>b").forEach((e,i)=>{const k=out((t-a-i*.08)/.5),q=inn((t-b)/.28);e.style.transform=`translateY(${(1-k)*110-q*115}%)`})};
+const $=x=>document.getElementById(x);
+function dom(t){lines("o0",t,.15,1.4);lines("o1",t,5,7.25);
+ $("o2").style.display=t>=8.3&&t<10.4?"block":"none";$("cnt").textContent=t<8.7?Math.round(15*out((t-8.3)/.36)):ready(yearAt(t));$("yr").textContent=Math.round(yearAt(t));$("o2").style.opacity=ss(8.3,8.45,t)*(1-ss(10.1,10.35,t));$("o2").style.transform=`translateY(${(1-out((t-8.35)/.6))*60+inn((t-10.05)/.35)*160}px)`;
+ lines("o4",t,10.5,13.1);const T="Duck breast";$("ty").textContent=T.slice(0,cl(Math.floor((t-11)/.0625),0,11));$("cu").style.opacity=t>11.75?0:1;
+ const f=document.querySelector(".f");f.style.opacity=ss(10.6,10.85,t)*(1-ss(13.1,13.3,t));f.style.transform=`translateY(${(1-out((t-10.6)/.5))*40}px)`;
+ $("an").style.opacity=ss(12,12.15,t)*(1-ss(13.1,13.3,t));document.querySelector("#an i>b").style.transform=`translateY(${(1-out((t-12)/.5))*110}%)`;document.querySelector("#an p").style.transform=`translateY(${(1-out((t-12.1)/.5))*30}px)`;
+ lines("o3",t,14.75,99);document.querySelector('.g i>b').style.transform=`translateY(${(1-out((t-15.5)/.5))*115}%)`;$("o3").querySelector("img").style.transform=`translateY(${(1-out((t-14.5)/.6))*110}%)`;if(t>=14.5)$("o3").style.display="block"}
+let last=-1;
+function frame(t,N){const g=window.g,W=c.width,Hh=c.height,sh=.5/60;const k0=rank(prog(t));if(t<8.1&&(k0!==last)){ui(prog(t));last=k0}
+ g.viewport(0,0,W,Hh);for(const a of A){g.bindFramebuffer(g.FRAMEBUFFER,a.f);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT)}
+ const L=window.L??=new Proxy({},{get:(o,n)=>o[n]??=g.getUniformLocation(P,n)}),cut=[3.55,8,13.45].find(x=>t<x&&t+sh*2>=x);let k=0;const px=new Float32Array(4);
+ g.useProgram(P);g.uniform1i(L.uPrev,0);g.uniform1i(L.uUI,1);g.uniform1i(L.uYear,2);g.uniform2f(L.uRes,W,Hh);
+ for(let i=0;i<N;i++){let tt=t+sh*2*((i+.5)/N);if(cut)tt=Math.min(tt,cut-1e-4);const v=U(tt);
+  g.bindFramebuffer(g.FRAMEBUFFER,A[1-k].f);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,A[k].t);
+  g.uniform1f(L.uSeed,i+1+Math.floor(t*60)*7);g.uniform1i(L.uScene,v.s);g.uniform1f(L.uT,v.t);g.uniform4fv(L.uA,v.A);g.uniform4fv(L.uB,v.B);g.uniform3fv(L.uRo,v.ro);g.uniform3fv(L.uTa,v.ta);g.uniform2fv(L.uCam,v.cam);
+  g.drawArrays(g.TRIANGLES,0,3);k=1-k;if(i%8===7)g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,px)}
+ g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,A[k].t);g.generateMipmap(g.TEXTURE_2D);g.bindFramebuffer(g.FRAMEBUFFER,null);g.useProgram(Q);g.uniform1i(g.getUniformLocation(Q,"uPrev"),0);g.uniform2f(g.getUniformLocation(Q,"uRes"),W,Hh);g.drawArrays(g.TRIANGLES,0,3);g.finish();dom(t)}
+</script>

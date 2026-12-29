@@ -1,0 +1,58 @@
+# Spectacular video
+
+**Two [Claude Code](https://claude.com/claude-code) skills that turn a project into a short launch video that doesn't look AI-made.**
+
+[![The Kve film: a drop of wine splashes, fills a cellar and becomes a chart](docs/kve.gif)](docs/kve.mp4)
+
+*Made with these tools for [Kve](https://github.com/Juiiceee/kve), a self-hosted wine cellar. [Watch it with sound](docs/kve.mp4) (17 s).*
+
+Every frame is computed: real reflections, refraction, depth of field and motion blur, from shapes written in code. No video generator, no stock footage, no template. The music is built from recorded loops and cut to the picture.
+
+## Use it
+
+Open Claude Code in your project and ask:
+
+- "make a video of this project"
+- "make a video about the label scan, fast and techy"
+- "make the video for version 0.4.1 to 0.5.1"
+
+It works with you in steps, and you decide at each one:
+
+1. **Ideas.** It reads your project and pitches 2 or 3 concepts. You pick.
+2. **Stills.** You approve the look before anything moves.
+3. **Draft.** A moving version with 2 or 3 soundtracks to compare. You say what bothers you.
+4. **Final.** 1080p at 60 fps, horizontal or vertical, with automatic checks for missing, black or frozen frames, colour shifts and loudness.
+
+It keeps a private notebook of your feedback and the ideas already used, so the next film starts from there.
+
+## Install
+
+You need a **Mac**, [Claude Code](https://claude.com/claude-code), Node.js, Python 3 with NumPy, and ffmpeg.
+
+```sh
+git clone https://github.com/Juiiceee/video-spectaculaire.git
+mkdir -p ~/.claude/skills && cp -R video-spectaculaire/skills/* ~/.claude/skills/
+pip3 install numpy && npx playwright-core install chromium
+```
+
+The music comes from the Apple Loops that GarageBand and Logic Pro install. Without them, supply your own track. To update, pull and run the `cp` line again: your notebook is kept.
+
+## What's inside
+
+| | |
+|---|---|
+| [`spectacular-video`](skills/spectacular-video/SKILL.md) | the method, the renderer (a WebGL2 path tracer driven by headless Chromium) and the checks |
+| [`soundtrack`](skills/soundtrack/SKILL.md) | arranges loops, tunes sound effects to the key, mixes, and detects holes. Works on its own too |
+
+## Good to know
+
+- **macOS only for now.** The renderer asks for Metal, and the loops are Apple's. Ports are welcome.
+- **It is young.** One complete film so far. A new subject means new shapes, so expect a few rounds of feedback.
+- **Rendering takes time.** The 17-second Kve film took 12 minutes on its author's Mac.
+- **Claude can't hear.** It measures the sound; you judge it.
+
+## Licence
+
+Code: [MIT](LICENSE). The Geist typeface is under the [SIL Open Font License](skills/spectacular-video/assets/starter/stage/geist-OFL.txt). The Kve name and logo are not covered by the MIT licence.
+
+No Apple Loops are included. Apple [allows them in your own commercial videos](https://support.apple.com/en-us/102034), but not redistributed as loops. Check the terms that apply to you before publishing.
