@@ -27,7 +27,8 @@ Change the genre, tempo, instruments **and** structure, not only the melody: a b
 ## 3. Arrange
 - One piece from start to finish. The most jarring mistake is a stop followed by something else: the ear hears two pieces glued together. To lower the energy, transform what plays (`cut` closes a filter, `gain`), or let the picture stop it (a freeze, a joke that falls flat) and bring back the **same** music.
 - Give each entrance a cause in the picture, and start the loop there: `start=second` puts its first beat on the impact.
-- Accelerate with the picture: `Mix(20, [(0,120),(8,120),(10,140)])`.
+- Accelerate with the picture: `Mix(20, [(0,120),(8,120),(10,140)])`. If the film has speed ramps, pass the same list as `ramp=` and keep writing story seconds: effects, entrances and hits move with the picture.
+- A hit that drowns in a busy bar: cut the music a tenth of a second before it (`m.stop(a, b)`) rather than raising the hit.
 - Real silence: before the first impact, at a freeze, before the final joke. Declare it in `silences`.
 
 ## 4. Sound design: every gesture sounds like its matter

@@ -9,6 +9,6 @@
 |---|---|---|---|
 
 ## Effects that worked
-Example code in `references/kve/` (`scene.frag` for shapes, `index.html` for the timeline).
+Example code in `references/examples/` (`scene.glsl` for shapes, `film.js` for the timeline, `music.py` for the sound).
 
 ## Coming next

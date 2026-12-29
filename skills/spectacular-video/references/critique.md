@@ -13,11 +13,11 @@ Prompt (fill in the folder, change nothing else, do not say who made it, what it
 > 1. What is the product and what does it do for me? What is the idea of the film in one sentence? What did you not understand?
 > 2. At which second would you scroll away, and why?
 > 3. The three weakest shots, and what is wrong with each.
-> 4. Every dead passage, transition without a cause, unreadable or clipped text, flaw in the picture.
+> 4. Is there a dead passage? A transition without a cause? A shot you would cut? Unreadable or clipped text, flaw in the picture? Say "none" when there is none, and separate real faults from matters of taste.
 > 5. What looks generated or like a template? What looks like the work of a very good studio?
 > 6. A mark out of 10 against the best product films you know, and the one change that would raise it most.
 > Look only at this folder. Do not flatter.
 
 For a blind pair, add: *"There are two films, A and B. Answer for both, then say which one you would put in your showreel and why."* Swap which one is A from one round to the next.
 
-How to use it: fix the most serious point first, not the easiest. A misunderstanding of the product outranks any flaw in the picture. If two critics in a row stumble at the same second, the shot is wrong, however much you like it. A critic can also be wrong: check the frame at full size before changing it.
+How to use it: fix the most serious point first, not the easiest. A misunderstanding of the product outranks any flaw in the picture. If two critics in a row stumble at the same second, the shot is wrong, however much you like it. A critic always finds three weakest shots, because you asked for them: what counts is whether they are faults, and whether the next critic finds them too. A critic can also be wrong: check the frame at full size before changing it.

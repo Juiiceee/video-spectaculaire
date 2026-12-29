@@ -27,6 +27,8 @@ Returns one shot, or a list of shots that share the picture through `wipe`:
 - `wipe`: `[1,x,y,radius]` disc, `[2,angle,offset]` half plane, `[3,angle,progress,count]` slats, `[4,...]` your own `mask()`.
 - `look`: `exp con sat film bloom vig grain fringe barrel flash tint lift`, all free to change with time. `code:[reach, rows, first line, dim]` rewrites the picture with the characters of its own `scene.glsl`, spreading from `codec:[x,y]`.
 
+**Speed ramps**: `FILM.ramp=[[film second, story second], …]` stretches or squeezes time without touching any other number. Hold the instants that matter (.4 of normal speed) and squeeze the ones where nothing happens. Everything else in `film.js`, `cuts` included, stays in story seconds; `dur` and the commands are in film seconds. Give the same list to `Mix(ramp=…)`.
+
 Motion helpers: `ss out inn io` (easings), `spr` (spring), `back pop` (anticipation, overshoot), `wob` (jelly), `fall` (bounces), `keys` (list of poses), `shake`, `mx mv` (mix), `col mixc` (colours), `cl`, `V` (true in vertical).
 
 ## `scene.glsl`: the world
@@ -54,9 +56,11 @@ Paint an `OffscreenCanvas` and send it with `up(0, canvas)`: a screen, a label, 
 - No loop over many objects: fold space (`floor`, `mod`) and compute only the nearest one, plus its neighbour if they can lean on each other.
 - Grouped objects: outside their volume, return the distance to that volume. **Inside a folded zone, the ray must also know that something exists beyond it**, or it lands inside: black tops and missing objects come from there.
 - Holes or torn edges mean the distance is overestimated: multiply by .5 to .8.
+- When you move a boundary between two shots, search for the old number everywhere: `FILM.cuts`, the `if(t<…)`, `over`, `music.py`. A leftover shows the wrong shot for a second.
+- Bright emitters clip: in fast motion their blurred shape looks dented. Dim them while they fly.
 - Two poses that jump within one image show up as a double exposure: declare the instant in `FILM.cuts`, or join the poses.
 - A free uniform used for two things at once is the classic silent bug. Note what each one carries at the top of `scene.glsl`.
 - Measure with `stills` on one instant of each scene. Above 1 s per image at 48 samples, lighten it.
 
 ## Full examples
-`references/examples/` holds two complete films: their `scene.glsl`, `film.js` and `music.py`. **avocado**: hard cuts, bright sets, a phone screen that is also a wall. **cursor**: one continuous take, a crowd by folded space, a lamp, letters moving one by one, the picture turned into code. Copy one into a new film folder to run it. Take techniques from them, never their ideas.
+`references/examples/` holds two complete films: their `scene.glsl`, `film.js` and `music.py`. **avocado**: hard cuts, bright sets, a phone screen that is also a wall. **cursor**: one continuous take, a crowd by folded space, a lamp, letters moving one by one, the picture turned into code. To run one, copy `scene.glsl` and `film.js` into `stage/` and `music.py` next to it, then replace `@SKILLS@` in it with the folder that holds the skills. **cursor** also shows a film on a screen: it needs its frames as `stage/clip-a001.jpg`… (see the top of its `film.js`). Take techniques from them, never their ideas.

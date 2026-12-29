@@ -42,13 +42,13 @@ The music comes from the Apple Loops that GarageBand and Logic Pro install. With
 | | |
 |---|---|
 | [`spectacular-video`](skills/spectacular-video/SKILL.md) | the method, the renderer (a WebGL2 path tracer driven by headless Chromium) and the checks |
-| [`soundtrack`](skills/soundtrack/SKILL.md) | arranges loops, tunes sound effects to the key, mixes, and detects holes. Works on its own too |
+| [`soundtrack`](skills/soundtrack/SKILL.md) | arranges loops at any tempo, tunes sound effects to the key, follows an energy score, mixes, and detects holes and flat passages. Works on its own too |
 
 ## Good to know
 
 - **macOS only for now.** The renderer asks for Metal, and the loops are Apple's. Ports are welcome.
-- **It is young.** One complete film so far. A new subject means new shapes, so expect a few rounds of feedback.
-- **Rendering takes time.** The 17-second Kve film took 12 minutes on its author's Mac.
+- **It is young.** A new subject means new shapes, so expect a few rounds of feedback. The source of two more films is in [`references/examples`](skills/spectacular-video/references/examples).
+- **Rendering takes time.** Count about 2 seconds per frame on an Apple M5: 40 minutes for a 20-second film at 60 fps. Drafts take about 90 seconds.
 - **Claude can't hear.** It measures the sound; you judge it.
 
 ## Licence

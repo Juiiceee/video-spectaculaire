@@ -52,7 +52,7 @@ Render the key moments with `node render.js stills 0.8,4,9`, **look at them your
 After a change, redo only that passage: `node render.js draft from to`. When someone criticises a moment, look for the cause: "the dot is too far left" may also mean "there is nothing behind it".
 
 ## 6. Final render
-First measure the time per frame with `node render.js stills` on one instant of each scene, and announce a computed duration. A scene above 1 s per frame deserves to be lightened (see `engine.md`).
+First measure the time per frame with `node render.js stills` on one instant of each scene, and announce a computed duration. Around 2 s per frame is normal: a 20 s film at 60 fps then takes 40 minutes. A scene far above the others deserves to be lightened (see `engine.md`).
 
 Run `node render.js final` in the background, then `film.py build <folder> sounds/<choice>.m4a`. The script prints `OK` or `FIX`: fix every `FIX`. Then look at the contact sheet and a few full-size frames:
 - text is readable, nothing touches it or passes in front;
@@ -60,7 +60,7 @@ Run `node render.js final` in the background, then `film.py build <folder> sound
 - numbers and dates agree from one shot to the next;
 - no empty frame between two scenes.
 
-**Vertical** (TikTok, Reels, Shorts): add `v` at the end of each command. Really reframe, with `V` in `film.js` and `.v` in the CSS, and keep text away from the top, bottom and right edge, which the apps cover with buttons. Ask which formats are wanted before the final render.
+**Vertical** (TikTok, Reels, Shorts): add `v` at the end of each command. Really reframe, with `V` in `film.js`, and keep text away from the top, bottom and right edge, which the apps cover with buttons. Ask which formats are wanted before the final render.
 
 ## 7. Deliver
 Give the path of the video, a short post in the user's own tone, what is staged, and a reminder to check the licence of the sounds. The user does the publishing.

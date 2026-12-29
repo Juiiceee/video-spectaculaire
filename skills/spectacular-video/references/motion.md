@@ -3,9 +3,11 @@
 ## Editing
 - **Contrast between neighbours.** Wide then macro, still then violent, bright then dark, long then three short ones. Two shots of the same size in a row feel like slides.
 - **Every transition has a cause**: a shape that matches the next one, an object that fills the frame, an impact whose shock wave repaints the world, a change of scale that reveals we were inside something else. A fade is a confession. A match that brings back something already seen needs a new reason to be there.
-- **Hold time.** Freeze everything mid-gesture just after the fastest moment and let only the camera drift: it is the cheapest way to make people wonder how it was done. Then let it fall.
+- **Hold time.** Freeze everything mid-gesture just after the fastest moment then choose: everything still, camera included, sound cut on the same image ("it stopped"), or only the camera drifting ("how is that done?"). Not half of each. Slow motion (`FILM.ramp`) is for a payoff that would otherwise go by in a blink.
 - **One sentence at a time**, fully readable for at least 0.9 s, longer for the sentence the film hinges on. Count from the end of its entrance to the start of its exit.
 - **One thing to watch.** When twenty objects change together, nobody sees anything. Follow one of them closely and let the others live around it.
+- **What repeats must grow.** Half a second into a repeated gesture, the eye has understood it: accelerate it, change the angle, or stop it.
+- **The payoff gets the time.** Critics always point at the same thing: long set-up, answer gone in half a second. Squeeze the first, hold the second.
 - One take or hard cuts, but choose: a single tracking shot and a rapid montage are two different films.
 
 ## Gestures
@@ -19,6 +21,7 @@
 - Type belongs to the scene: it stands on the floor, casts shadows, gets knocked, refracted, replaced by an object of the same shape. `type3` and `type3l` (letters that move one by one).
 - Its behaviour says what it means: a word about waiting comes late, a word about failure sags.
 - Small information (date, address) goes to the flat layer, where it is always sharp. Give it a ground: a band, a plain area. Never over a busy picture.
+- Dark letters over a busy crowd are lost: lower the camera until they stand against the sky or the wall.
 - Check that nothing crops it, crosses it or shares its place, on the first and last frame of its life, not only in the middle.
 
 ## Camera and light
