@@ -18,7 +18,7 @@ If the energy is flat, or the peak lands on a weak image, the problem is the edi
 ## 2. Two or three real alternatives
 Change the genre, tempo, instruments **and** structure, not only the melody: a brass band, plucked strings and nothing but drums are three proposals; three synth loops are one. At least one should surprise.
 
-`python3 scripts/soundtrack.py 120 [word]` lists loops with their measured tempo and key (`t` = beats), up to 15% away from the tempo: loops are stretched to follow the film, even if its tempo moves. Beyond 15 to 20% the stretch starts to be heard: `part` warns you.
+`python3 scripts/soundtrack.py 120` lists the families of loops up to 15% away from the tempo; `python3 scripts/soundtrack.py 120 funk brass conga` details those whose name or folder holds one of the words, with measured tempo and key (`t` = beats): loops are stretched to follow the film, even if its tempo moves. Beyond 15 to 20% the stretch starts to be heard: `part` warns you.
 
 - Stay in one family (same players, same key); only the drums may come from elsewhere. `key=±n` moves a loop by semitones to join another one.
 - 3 or 4 elements are enough. A bass line that enters says more than a fourth synth.

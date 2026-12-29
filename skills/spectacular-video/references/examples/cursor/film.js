@@ -3,7 +3,7 @@ const F8={font:"800 100px Film"};
 const TXT=["make me a video","glass","darker","bigger","more","faster","stop.","Spectacular video","your turn","now my app","how?"];
 const FA=8.0,HW=10.05,CD=10.75,AP=12.5,LD=14,EN=17.5,BY=19.5,LIL="#D6C9FF";let CLIP={},shown="";
 // the screen plays one second of each film really made with these tools: file prefix, start, images, name tag
-const SEG=[["w",LD-.5,90,"Made for Kve, a wine cellar app"],["f",LD+1,60,"Made for Facio"],["k",LD+2,98,"Made for Kve, take two"]];
+const SEG=[["w",LD-.5,90,"Made for Kve, a wine cellar app",1],["f",LD+1,60,"Made for Facio, an invoicing app",0],["k",LD+2,80,"Made for Kve, take two",1]];
 async function setup(){TXT.forEach((s,i)=>type(i,s,i===8?{...F8,gap:.045}:F8));for(const[k,,n]of SEG)CLIP[k]=await Promise.all([...Array(n).keys()].map(async i=>createImageBitmap(await(await fetch(`clip-${k}${String(i+1).padStart(3,"0")}.jpg`)).blob())))}
 // their images are not included: clip-w001.jpg, clip-f001.jpg, clip-k001.jpg…, extracted with ffmpeg
 function paint(t){if(t<LD-.6||t>EN)return;const[k,at,n]=SEG.findLast(g=>t>=g[1])||SEG[0],i=Math.min(n-1,Math.max(0,Math.floor((t-at)*60)));if(k+i===shown)return;shown=k+i;const c=new OffscreenCanvas(1280,720);c.getContext("2d").drawImage(CLIP[k][i],0,0,1280,720);up(0,c)}
@@ -75,11 +75,11 @@ function U(t){
 }
 const say=(x,s,X,Y,t,a,b,{size=44,w=600,c="#1a1a1e",al="left"}={})=>{if(t<a||t>b+.2)return;const k=out((t-a)/.35),q=inn((t-b)/.2);x.save();x.beginPath();x.rect(-50,Y-size*1.02,W+100,size*1.34);x.clip();x.font=`${w} ${size}px Film`;x.letterSpacing=-size*.035+"px";x.textAlign=al;x.fillStyle=c;x.fillText(s,X,Y+(1-k)*size*1.4-q*size*1.4);x.restore()};
 // name tag, like the cursor of somebody else in a shared document
-function tag(x,s,t,a,b){if(t<a||t>=b)return;x.font="700 60px Film";x.letterSpacing="-1.8px";const w=x.measureText(s).width+72,k=spr(t-a,16,9),q=inn((t-b+.12)/.12);x.save();x.translate(110,H-120);x.scale(k*(1-q)+.001,k*(1-q)+.001);x.fillStyle=CO;x.beginPath();x.roundRect(0,-104,w,104,[26,26,26,4]);x.fill();x.fillStyle="#fff";x.textAlign="left";x.fillText(s,36,-32);x.restore()}
+function tag(x,s,y,t,a,b){if(t<a||t>=b)return;x.font="700 56px Film";x.letterSpacing="-1.7px";const w=x.measureText(s).width+72,k=spr(t-a,16,9),q=inn((t-b+.12)/.12);x.save();x.translate(W-90,y);x.scale(k*(1-q)+.001,k*(1-q)+.001);x.fillStyle=CO;x.beginPath();x.roundRect(-w,0,w,104,[26,4,26,26]);x.fill();x.fillStyle="#fff";x.textAlign="left";x.fillText(s,36-w,71);x.restore()}
 function over(x,t){const S=(...a)=>say(x,...a),C={al:"center",c:"#fff"};
  S("Every frame is code.",W/2,H/2+40,t,CD+.42,AP-.2,{...C,size:150,w:800});
  S("Not one generated image.",W/2,H/2+150,t,CD+.55,AP-.2,{...C,size:64});
- SEG.forEach(([,a,,s],i)=>tag(x,s,t,Math.max(a,LD+.08),i<2?SEG[i+1][1]:EN-.44));
+ SEG.forEach(([,a,,s,low],i)=>tag(x,s,low?H-190:90,t,Math.max(a,LD+.08),i<2?SEG[i+1][1]:EN-.44));
  S("A Claude Code skill that films your project.",W/2,H-218,t,EN+.42,99,{al:"center",size:72});
  S("github.com/Juiiceee/video-spectaculaire",W/2,H-125,t,EN+.7,99,{al:"center",size:54});
  return t>CD+.3}

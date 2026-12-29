@@ -19,7 +19,7 @@ Read the project: README, screens, real data, logo, colours, typeface. Change no
 Everything the film claims must be true. If a piece of data is staged (invented name, example), tell the user.
 
 ## 2. Find the idea, pitch the best, wait for a choice
-Write **at least ten different leads**, one line each. Cross out the ones anyone would think of first (the product's obvious accessory, a glowing object on black, a camera flying around a phone). Take the three strongest, and render one still of each before you fall in love with one.
+Write **at least ten different leads**, one line each. Cross out the ones anyone would think of first (the product's obvious accessory, a glowing object on black, a camera flying around a phone). Take the three strongest, and render one rough still of each before you fall in love with one: create the film folder now (step 4) and give each lead its own scene number in a throwaway `scene.glsl`.
 
 A lead is strong when:
 - it fits in **one sentence people would repeat**, and that sentence only works for this product. Swap the logo: if the film still works, keep looking;
@@ -44,7 +44,7 @@ Put the folder outside the repository being filmed. Read `references/engine.md`,
 Render the key moments with `node render.js stills 0.8,4,9`, **look at them yourself**, fix them, and only show what you would be proud of. The user approves the look here, because redoing it later costs far more.
 
 ## 5. Moving draft with sound
-1. `node render.js draft`, then **look at the motion**, not only at pretty instants: `film.py strip <video> from to` on every transition and impact, `film.py curve <video>` for dead passages, flat light and flat sound.
+1. `node render.js draft`, then **look at the motion**, not only at pretty instants: `film.py strip <folder> from to` on every transition and impact, `film.py curve <folder>` for dead passages, flat light and flat sound. Check that every number, date and word on screen agrees with the others, and that no word is cropped into another one.
 2. Make 2 or 3 truly different soundtracks with the **soundtrack** skill, from the same score, as `sounds/1-name.m4a`, `sounds/2-name.m4a`…
 3. Have the film judged by fresh eyes: `references/critique.md`. Fix the most serious point, then ask another newcomer. Two rounds without progress mean the idea is weak: go back to step 2.
 4. `film.py choose <folder>`, then open `choose.html` for the user. Ask what bothers them and at which second. Tell them you cannot hear the sound, and which seconds deserve their ears.
@@ -52,7 +52,7 @@ Render the key moments with `node render.js stills 0.8,4,9`, **look at them your
 After a change, redo only that passage: `node render.js draft from to`. When someone criticises a moment, look for the cause: "the dot is too far left" may also mean "there is nothing behind it".
 
 ## 6. Final render
-First measure the time per frame with `node render.js stills` on one instant of each scene, and announce a computed duration. Around 2 s per frame is normal: a 20 s film at 60 fps then takes 40 minutes. A scene far above the others deserves to be lightened (see `engine.md`).
+First measure the time per frame with `node render.js stills` on one instant of each scene, and announce a computed duration. Measure with nothing else using the graphics card, or the figure means nothing. 2 s per frame, so 40 minutes for 20 s at 60 fps, is a good target. A scene far above the others deserves to be lightened (see `engine.md`).
 
 Run `node render.js final` in the background, then `film.py build <folder> sounds/<choice>.m4a`. The script prints `OK` or `FIX`: fix every `FIX`. Then look at the contact sheet and a few full-size frames:
 - text is readable, nothing touches it or passes in front;

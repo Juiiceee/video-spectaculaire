@@ -61,6 +61,7 @@ Paint an `OffscreenCanvas` and send it with `up(0, canvas)`: a screen, a label, 
 - Two poses that jump within one image show up as a double exposure: declare the instant in `FILM.cuts`, or join the poses.
 - An object that spins turns around the point it is drawn from. If that is its foot, it dives under the floor: shift it so that it turns around its middle.
 - A film played on a screen must stop before its own next move, or the last image held is a blurred one.
+- `engine.js` keeps one- and two-letter globals (`T TT TY TW TH A P Q L K OV OC GL SR SW SH V W H`) and its helpers (`cl ss mx mv out inn io spr back pop wob fall keys col mixc shake lines letters type up`). Redeclaring one in `film.js` breaks textures with an obscure WebGL error.
 - A free uniform used for two things at once is the classic silent bug. Note what each one carries at the top of `scene.glsl`.
 - Measure with `stills` on one instant of each scene. About 2 s per image at final quality is normal; a scene well above the others deserves lightening.
 

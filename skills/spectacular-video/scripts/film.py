@@ -1,10 +1,11 @@
 """python3 film.py new <folder>                    copy the starting kit and install it
 python3 film.py sheet <folder> draft|final [v]      contact sheet, 2 images per second -> sheet.png
 python3 film.py choose <folder> [v]                 draft frames + every sounds/*.m4a -> choose.html
-python3 film.py strip <video> <from> <to> [fps]        every frame of a passage side by side -> strip.png next to the video
+python3 film.py strip <video> <from> <to> [fps]        every frame of a passage side by side -> strip-….png next to the video
 python3 film.py curve <video>                          motion, light, colour and loudness second by second, dead passages -> curve.png
 python3 film.py compare <video A> <video B>            the two films one above the other, 3 images per second -> compare.png
 python3 film.py review <folder> <video> [video B]     what a fresh critic needs: timed pages of images, big frames, sound curve
+(<video> can also be a film folder: its draft is then assembled into draft.mp4, with the first track of sounds/ if there is one)
 python3 film.py build <folder> <sound.m4a> [v]      final frames + sound -> film.mp4, then checks it"""
 import json,os,re,shutil,subprocess,sys
 from pathlib import Path
@@ -32,6 +33,10 @@ def choose(d,v):
     (d/"versions").mkdir(exist_ok=True);pic=d/f"versions/image{v}.mp4";ff("-v","error","-framerate",30,"-i",src/"%05d.jpg","-vf",COL,"-crf",20,*TAG,pic)
     for s in tracks:o=d/f"versions/{s.stem}{v}.mp4";ff("-v","error","-i",pic,"-i",s,"-map","0:v","-map","1:a","-c","copy","-shortest",o);L.append([f"versions/{o.name}",s.stem.replace("-",". ",1).capitalize()])
     pic.unlink();(d/"choose.html").write_text((KIT/"choose.html").read_text().replace("/*LIST*/[]",json.dumps(L)));print(d/"choose.html")
+def video(p):
+    p=Path(p).resolve()
+    if not p.is_dir():return p
+    o=p/"draft.mp4";s=sorted((p/"sounds").glob("*.m4a"))[:1];frames(p/"draft",30);ff("-v","error","-framerate",30,"-i",p/"draft/%05d.jpg",*(["-i",s[0],"-c:a","copy"] if s else []),"-vf",COL,"-crf",18,*TAG,o);return o
 def build(d,snd,v):
     src=d/("final"+v);n,dur=frames(src,60);o=d/f"film{v}.mp4"
     ff("-v","error","-framerate",60,"-i",src/"%05d.jpg","-i",snd,"-map","0:v","-map","1:a","-t",dur,"-vf",COL,"-c:v","libx264","-preset","medium","-crf",15,"-maxrate","40M","-bufsize","80M",*TAG,"-c:a","copy",o)
@@ -54,7 +59,7 @@ def raw(f,w,h,fps,fmt="rgb24"):
     b=subprocess.run(["ffmpeg","-v","error","-i",str(f),"-vf",f"select=not(mod(n\\,{k})),scale={w}:{h}:flags=area,format={fmt}","-fps_mode","passthrough","-f","rawvideo","-"],capture_output=True).stdout
     return np.frombuffer(b,np.uint8).reshape(-1,h,w,3).astype(int)
 def strip(f,a,b,fps=60):
-    n=int(round((float(b)-float(a))*float(fps)))+1;o=f.with_name(f"strip-{f.stem}-{float(a):.2f}.png");ff("-v","error","-ss",a,"-i",f,"-vf",f"fps={fps},scale=480:-2,tile=5x{-(-n//5)}:padding=4","-frames:v",1,o);print(o)
+    n=int(round((float(b)-float(a))*float(fps)))+1;o=f.with_name(f"strip-{f.stem}-{float(a):.2f}-{float(b):.2f}.png");ff("-v","error","-ss",a,"-i",f,"-vf",f"fps={fps},scale=480:-2,tile=5x{-(-n//5)}:padding=4","-frames:v",1,o);print(o)
 def compare(a,b):
     P=[]
     for f in(a,b):
@@ -108,11 +113,11 @@ if len(a)<2 or a[0] not in("new","sheet","strip","curve","compare","review","cho
 d=Path(a[1]).resolve()
 if a[0]=="new":
     if d.exists():sys.exit(f"{d} already exists")
-    shutil.copytree(KIT,d,ignore=shutil.ignore_patterns("choose.html"));m=d/"music.py";m.write_text(m.read_text().replace("@SKILLS@",str(Path(__file__).resolve().parents[2])));run("npm","install","--silent","--prefix",d);print(d)
-elif a[0]=="strip":strip(d,*a[2:])
-elif a[0]=="curve":curve(d)
-elif a[0]=="compare":compare(d,Path(a[2]).resolve())
-elif a[0]=="review":review(d,[Path(x).resolve() for x in a[2:4]])
+    shutil.copytree(KIT,d,ignore=shutil.ignore_patterns("choose.html"));m=d/"music.py";m.write_text(m.read_text().replace("@SKILLS@",str(Path(__file__).resolve().parents[2]).replace(str(Path.home()),"~",1)));run("npm","install","--silent","--prefix",d);print(d)
+elif a[0]=="strip":strip(video(d),*a[2:])
+elif a[0]=="curve":curve(video(d))
+elif a[0]=="compare":compare(video(d),video(a[2]))
+elif a[0]=="review":review(d,[video(x) for x in a[2:4]])
 elif a[0]=="sheet":sheet(d/(a[2]+v),30 if a[2]=="draft" else 60)
 elif a[0]=="choose":choose(d,v)
 else:build(d,Path(a[2]).resolve(),v)

@@ -1,4 +1,4 @@
-import os,sys;sys.path.insert(0,"@SKILLS@/soundtrack/scripts");os.makedirs("sounds",exist_ok=True)
+import os,sys;sys.path.insert(0,os.path.expanduser("@SKILLS@/soundtrack/scripts"));os.makedirs("sounds",exist_ok=True)
 from soundtrack import *
 # the score, written from the picture: tease, NOW, deflate, years fly, breath, the pick, logo, gag
 E=[(0,2.6),(2.45,2.8),(2.5,1),(2.98,1.4),(3.0,5),(4.2,4.6),(4.25,1),(5.6,1),(5.75,3.2),(6.9,3.2),(7.1,2.6),(8.9,3.4),(8.96,4.6),(9.4,4.4),(9.9,3.4),(11.35,3.2),(11.5,2.2),(13.1,2.9),(13.25,5),(14.45,4.6),(14.5,2),(15.3,2.4),(15.4,5),(17.7,4.6),(17.75,1),(19.5,1)]

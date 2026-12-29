@@ -1,4 +1,4 @@
-import os,sys;sys.path.insert(0,"@SKILLS@/soundtrack/scripts");os.makedirs("sounds",exist_ok=True)
+import os,sys;sys.path.insert(0,os.path.expanduser("@SKILLS@/soundtrack/scripts"));os.makedirs("sounds",exist_ok=True)
 from soundtrack import *
 # the score: typing alone, each landing starts something, the dark one is close and quiet, the crowd and the chase climb, stop = nothing, then the machine reveals itself
 E=[(0,1.6),(2.45,2),(2.5,3),(3.9,3),(4.0,1.4),(5.4,1.8),(5.5,2.7),(6.5,2.7),(7.0,3.1),(7.95,3.4),(8.0,4.3),(8.5,5),(9.48,5),(9.5,1),(10.7,1),(10.75,2),(12.4,2.2),(12.5,1.6),(13.9,2.2),(14,4.3),(17.4,4.4),(17.5,4.6),(19.3,4),(19.5,1),(21.75,1)]
@@ -38,7 +38,7 @@ def foley(m,sc):
     f(hit("clay",1.2,.5),13.5,-14);f(whoosh(.55,.7,160,3000,.4),13.48,-11)
     f(hit("stone",5),14,-3);f(boom(29,1.2),14,-4);f(hit("glass",4,.6),14,-14);f(plink(sc[0],.5),14.05,-12);f(noise(.25,900,7000,14),14.05,-17)     # it lands as a screen; its film starts
     for k in (0,1):f(hit(('clay','stone')[k],3),15+k,-3);f(boom(31-2*k,.6),15+k,-6);f(hit('type',2),15+k,-8)      # one film after the other, each on its beat
-    f(cork(62),16.05,-8,-.2);f(whoosh(.6,.6,220,2600),16.1,-15);f(hit("glass",4,.7),16.62,-9,.1);f(hit("wood",2.4),16.62,-5,.1)
+    f(cork(62),16.0,-8,-.2);f(whoosh(.6,.6,220,2600),16.0,-15);f(hit("glass",4,.7),16.36,-9,.1);f(hit("wood",2.4),16.36,-5,.1)
     f(whoosh(.4,.5,250,2600,.5),17.12,-13);f(hit("clay",2,.9),17.5,-3,.3);f(boom(31,.9),17.5,-5)
     for i in range(16):f(hit("type",.6,.4),17.54+i*.026,-18,.5-i*.07)
     f(hit("clay",1,.5),19.2,-18);f(whoosh(.5,.4,250,2600,-.6),19.46,-17);f(hit("clay",1.6,.8),19.95,-8,-.4)

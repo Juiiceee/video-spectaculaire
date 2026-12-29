@@ -3,13 +3,13 @@
 You wrote the film, so you see what you meant. Someone who only sees the pictures sees what is there. After each draft worth judging, prepare the material and start a **new** sub-agent, one per round, with nothing but this:
 
 ```
-python3 scripts/film.py review <empty folder outside the film> <film.mp4>              # alone
+python3 scripts/film.py review <empty folder outside the film> <film folder or mp4>    # alone
 python3 scripts/film.py review <empty folder outside the film> <one.mp4> <other.mp4>   # blind: they become A and B
 ```
 
 Prompt (fill in the folder, change nothing else, do not say who made it, what it sells or what you worry about):
 
-> You are the creative director of a motion design studio. Folder <F> holds a short film as timed pages (6 images per second, read left to right), a few large frames and its loudness curve. Look at every page, then answer, short and blunt, with seconds:
+> You are the creative director of a motion design studio. Folder <F> holds a short film as timed pages (6 images per second, read left to right), a few large frames and its loudness curve. It is a draft: ignore grain and softness, they go away in the final render. Look at every page, then answer, short and blunt, with seconds:
 > 1. What is the product and what does it do for me? What is the idea of the film in one sentence? What did you not understand?
 > 2. At which second would you scroll away, and why?
 > 3. The three weakest shots, and what is wrong with each.

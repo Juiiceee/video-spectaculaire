@@ -12,11 +12,16 @@ def info(f):
     def tag(k):
         i=b.find(k+b"\0");return b[i+len(k)+1:i+len(k)+9].split(b"\0")[0].decode("latin1") if i>0 else ""
     kt=tag(b"key type");return dict(name=os.path.basename(f)[:-4],beats=n,bpm=round(n*60/sec,1) if sec>0 else 0,key=tag(b"key signature")+({"minor":"m"}.get(kt,"")))
-def catalogue(bpm=None,word=""):
+def catalogue(bpm=None,*words):
     fam={}
     for f in sorted(glob.glob(LOOPS+"**/*.caf",recursive=True)):
         d=info(f)
-        if d and (bpm is None or abs(d["bpm"]/bpm-1)<.15) and word.lower() in (f.lower()):fam.setdefault((os.path.basename(os.path.dirname(f))," ".join(d["name"].split()[:2]),d["bpm"]),[]).append(f"{d['name']} [{d['beats']}t {d['key'] or '-'}]")
+        if d and (bpm is None or abs(d["bpm"]/bpm-1)<.15) and (not words or any(w.lower() in f.lower() for w in words)):fam.setdefault((os.path.basename(os.path.dirname(f))," ".join(d["name"].split()[:2]),d["bpm"]),[]).append(f"{d['name']} [{d['beats']}t {d['key'] or '-'}]")
+    if not words:                                          # too long to read: first the families, then ask for a few of them by name
+        G={}
+        for (g,n,t),v in fam.items():G.setdefault(g,set()).add(n)
+        for g,v in G.items():print(f"{g}: "+", ".join(sorted(v)))
+        return
     for (g,n,t),v in fam.items():print(f"{t:g} | {g} | "+", ".join(v))
 
 # ---------- tools ----------
@@ -200,4 +205,4 @@ class Mix:
             ref=ref or((f,S) if S else None)
         print(f"{os.path.basename(path)}: {I} LUFS, peak {pk:.1f} dB, contrast {con:.1f} dB, low/mid/high {sp[0]:.0f}/{sp[1]:.0f}/{sp[2]:.0f} dB, {len(off)}/{len(s.hits)} hits heard, worst {max(off) if off else 0:.0f} ms off | "+("OK" if not bad else "FIX: "+"; ".join(bad)))
         print("  loudness each second: "+" ".join(f"{L[(t>=u)&(t<u+1)].max():.0f}" for u in range(int(s.dur)) if ((t>=u)&(t<u+1)).any()));return bad
-if __name__=="__main__":catalogue(float(sys.argv[1]) if len(sys.argv)>1 else None,sys.argv[2] if len(sys.argv)>2 else "")
+if __name__=="__main__":catalogue(float(sys.argv[1]) if len(sys.argv)>1 else None,*sys.argv[2:])
