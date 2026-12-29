@@ -43,7 +43,7 @@ Motion helpers: `ss out inn io` (easings), `spr` (spring), `back pop` (anticipat
 **Flat layer**: `over(x, t)` draws on a 2D canvas, blurred with its own motion. Return `false` when nothing is drawn, it is much faster.
 
 ## Putting the interface into the scene
-Paint an `OffscreenCanvas` and send it with `up(0, canvas)`: a screen, a label, numbers. Read it in `material` with `texture(uTex0, uv)`. Only call `up` when the content changes. Small text that must stay readable belongs in `over`, always sharp.
+Paint an `OffscreenCanvas` and send it with `up(0, canvas)`: a screen, a label, numbers. Read it in `material` with `texture(uTex0, uv)`. Only call `up` when the content changes. Small text that must stay readable belongs in `over`, always sharp. A screen that shows a picture or a film: `Mat(vec3(0),.8,1.,lin(texture(…).rgb))`, a black metal that shines by itself. Any other material reflects the set and turns its blacks grey and grainy.
 
 ## Making materials beautiful
 - **Light makes the material.** Glass and metal only show what they reflect: large bright panels with dark between them. In a bright set, glass only shows by what it bends: put a pattern behind it (stripes on the floor, a word), or it reads as blue plastic.
@@ -65,4 +65,4 @@ Paint an `OffscreenCanvas` and send it with `up(0, canvas)`: a screen, a label, 
 - Measure with `stills` on one instant of each scene. About 2 s per image at final quality is normal; a scene well above the others deserves lightening.
 
 ## Full examples
-`references/examples/` holds two complete films: their `scene.glsl`, `film.js` and `music.py`. **avocado**: hard cuts, bright sets, a phone screen that is also a wall. **cursor**: one continuous take, a crowd by folded space, a lamp, letters moving one by one, the picture turned into code. To run one, copy `scene.glsl` and `film.js` into `stage/` and `music.py` next to it, then replace `@SKILLS@` in it with the folder that holds the skills. **cursor** also shows a film on a screen: it needs its frames as `stage/clip-001.jpg`… (see the top of its `film.js`). Take techniques from them, never their ideas.
+`references/examples/` holds two complete films: their `scene.glsl`, `film.js` and `music.py`. **avocado**: hard cuts, bright sets, a phone screen that is also a wall. **cursor**: one continuous take, a crowd by folded space, a lamp, letters moving one by one, the picture turned into code. To run one, copy `scene.glsl` and `film.js` into `stage/` and `music.py` next to it, then replace `@SKILLS@` in it with the folder that holds the skills. **cursor** also shows a film on a screen: it needs its frames as `stage/clip-….jpg` (see the top of its `film.js`). Take techniques from them, never their ideas.

@@ -2,7 +2,7 @@ import os,sys;sys.path.insert(0,"@SKILLS@/soundtrack/scripts");os.makedirs("soun
 from soundtrack import *
 # the score: typing alone, each landing starts something, the dark one is close and quiet, the crowd and the chase climb, stop = nothing, then the machine reveals itself
 E=[(0,1.6),(2.45,2),(2.5,3),(3.9,3),(4.0,1.4),(5.4,1.8),(5.5,2.7),(6.5,2.7),(7.0,3.1),(7.95,3.4),(8.0,4.3),(8.5,5),(9.48,5),(9.5,1),(10.7,1),(10.75,2),(12.4,2.2),(12.5,1.6),(13.9,2.2),(14,4.3),(17.4,4.4),(17.5,4.6),(19.3,4),(19.5,1),(21.75,1)]
-HITS=[2.5,4.0,5.5,7.0,9.5,14.0,17.5,19.95]
+HITS=[2.5,4.0,5.5,7.0,9.5,14.0,15.0,16.0,17.5,19.95]
 RAMP=[(0,0),(4.65,4.65),(5,5.5),(21.25,21.75)]
 typeT=[.12+i*.098 for i in range(15)];TXT="make me a video"
 def foley(m,sc):
@@ -28,7 +28,7 @@ def foley(m,sc):
     for k,t in enumerate([8.125,8.375]+[8.625+i*.125 for i in range(7)]):f(hit("plastic",1.3,.9),t,-8+k*.4);f(hit("wood",1,.7),t+.01,-13+k*.5)   # eighths, then sixteenths
     for i in range(40):t=8.3+1.18*(i/40)**.75;f(hit(("wood","clay")[i%2],.5+rng.random()*.5,.7),t,-19+7*i/40,rng.uniform(-.9,.9))   # dominoes, denser and denser
     f(hit("stone",6),9.5,1);f(hit("metal",3,.7),9.5,-6);f(boom(24,.35),9.5,-1);f(hit("type",3),9.5,-2)
-    for k in range(4):f(key(.75),10.2+k*.075,-10,-.3+k*.1);f(hit('type',.8,.5),10.21+k*.075,-15,-.3+k*.1)   # how?
+    for k in range(4):f(key(.75),10.05+k*.075,-10,-.3+k*.1);f(hit('type',.8,.5),10.06+k*.075,-15,-.3+k*.1)   # how?
     f(noise(.06,1500,12000,60),10.75,-9);f(sweep(.7),10.75,-17)
     for i in range(60):f(key(.35),10.75+.7*(i/60)**.7,-23+rng.uniform(-3,3),rng.uniform(-.9,.9))    # the picture turns into characters
     f(hit("type",2.2,.9),11.2,-6)
@@ -36,8 +36,9 @@ def foley(m,sc):
     for i in range(14):f(key(.3),11.45+i*.063,-20,rng.uniform(-.8,.8))
     for i,c in enumerate("now my app"):f(key(.75) if c!=" " else hit("plastic",1.7,.6),12.6+i*.066,-12,-.3+i*.06)
     f(hit("clay",1.2,.5),13.5,-14);f(whoosh(.55,.7,160,3000,.4),13.48,-11)
-    f(hit("stone",5),14,-3);f(boom(29,1.2),14,-4);f(hit("glass",4,.6),14,-14);f(hit("type",3),14.37,-5);f(glass(sc[0]+12,1.2),14.37,-17)     # it lands as a screen; its film starts
-    f(cork(62),15.22,-8,-.2);f(whoosh(.7,.6,220,2600),15.3,-15);f(hit("glass",4,.7),16.05,-10,.1);f(hit("wood",2.4),16.05,-5,.1)
+    f(hit("stone",5),14,-3);f(boom(29,1.2),14,-4);f(hit("glass",4,.6),14,-14);f(plink(sc[0],.5),14.05,-12);f(noise(.25,900,7000,14),14.05,-17)     # it lands as a screen; its film starts
+    for k in (0,1):f(hit(('clay','stone')[k],3),15+k,-3);f(boom(31-2*k,.6),15+k,-6);f(hit('type',2),15+k,-8)      # one film after the other, each on its beat
+    f(cork(62),16.05,-8,-.2);f(whoosh(.6,.6,220,2600),16.1,-15);f(hit("glass",4,.7),16.62,-9,.1);f(hit("wood",2.4),16.62,-5,.1)
     f(whoosh(.4,.5,250,2600,.5),17.12,-13);f(hit("clay",2,.9),17.5,-3,.3);f(boom(31,.9),17.5,-5)
     for i in range(16):f(hit("type",.6,.4),17.54+i*.026,-18,.5-i*.07)
     f(hit("clay",1,.5),19.2,-18);f(whoosh(.5,.4,250,2600,-.6),19.46,-17);f(hit("clay",1.6,.8),19.95,-8,-.4)

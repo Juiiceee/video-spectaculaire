@@ -29,7 +29,8 @@ Mat material(int m,vec3 p,inout vec3 n){
  if(m==2)return Mat(uArr[61].w>.5?vec3(.86,.83,.77):INK,.3,0.,vec3(0));
  if(m==4){float h=toC(p).y+.5;return Mat(hex(0xFF6A1A),.4,0.,mix(vec3(9.,2.2,.35),vec3(14.,7.,2.2),smoothstep(0.,1.,h))*uArr[61].y);}
  if(m==5){vec2 i=floor(p.xz/CE+.5);float k=h1(i.x*7.+i.y*13.+3.);vec3 c=k<.62?vec3(.84,.80,.72):k<.84?hex(0xFF5A1F):INK*1.5;return Mat(c,.28,0.,vec3(0));}
- if(m==6){vec3 h=vec3(uC.x/sqrt(uC.w),uC.y*uC.w,uC.z),q=p-uA.xyz-vec3(0,h.y,0);vec2 g=q.xy/(h.xy-.13);if(n.z>.6&&uB.w>0.&&max(abs(g.x),abs(g.y))<1.)return Mat(mix(hex(0x1F3DFF),vec3(.01),uB.w),.5,0.,1.02*uB.w*lin(texture(uTex0,vec2(g.x,-g.y)*.5+.5).rgb));return Mat(hex(0x1F3DFF),.16,0.,vec3(0));}
+ if(m==6){vec3 h=vec3(uC.x/sqrt(uC.w),uC.y*uC.w,uC.z),q=p-uA.xyz-vec3(0,h.y,0);vec2 g=q.xy/(h.xy-.13);if(n.z>.6&&uB.w>0.&&max(abs(g.x),abs(g.y))<1.)return Mat(mix(hex(0x1F3DFF),vec3(0.),uB.w),.8,uB.w,1.02*uB.w*lin(texture(uTex0,vec2(g.x,-g.y)*.5+.5).rgb));return   // a black metal: the screen shines by itself and reflects nothing
+   Mat(hex(0x1F3DFF),.16,0.,vec3(0));}
  vec3 q=toC(p);vec3 e=vec3(0);if(uArr[61].z>0.){vec2 g=vec2(abs(q.x)<CS.x-.02?q.x:q.z,q.y)*vec2(17.,21.);vec2 f=abs(fract(g)-.5);float o=step(max(f.x*1.25,f.y),.30)*step(.35,h1(dot(floor(g),vec2(3.1,17.7))));e=vec3(5.,2.9,1.1)*o*uArr[61].z*step(abs(n.y),.5);}
  return Mat(hex(0x1F3DFF),.16,0.,e);}
 vec3 amb(vec3 d){return mix(uF.rgb*.45,vec3(.66,.69,.76),.5+.5*d.y)*uArr[61].x;}
