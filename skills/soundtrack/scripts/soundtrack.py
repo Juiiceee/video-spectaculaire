@@ -122,6 +122,7 @@ class Mix:
         """level: LUFS. play: [(from,to)]. role: drums|bass|chords. cut: [(t,Hz)] low-pass automation. gain: [(t,dB)].
         key: semitones up or down. start: the second where the loop's first beat lands (put it on a hit). Any tempo: the loop is stretched to follow the film."""
         f=loops(name);d=info(f);x=load(f,key);L=len(x);n=d["beats"];b0=np.interp(start,s.time,s.beats);ratio=(L*2**(key/12)/SR*np.median(s.bpm)/60)/n
+        k=min((.5,1,2),key=lambda k:abs(np.log(ratio/k)));n*=k;ratio/=k      # a 65 BPM loop also fits 130: count it in double or half time
         if abs(ratio-1)>.2:print(f"{name}: recorded at {d['bpm']} BPM, stretched by {abs(1/ratio-1)*100:.0f}%: listen for artefacts")
         if d["key"]:s.keys.append((name,d["key"],key))
         s.used.append(name);x=x*db(level-lufs(np.tile(x,(max(1,int(np.ceil(4*SR/L))),1))))

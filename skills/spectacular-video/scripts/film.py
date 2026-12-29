@@ -4,6 +4,7 @@ python3 film.py choose <folder> [v]                 draft frames + every sounds/
 python3 film.py strip <video> <from> <to> [fps]        every frame of a passage side by side -> strip.png next to the video
 python3 film.py curve <video>                          motion, light, colour and loudness second by second, dead passages -> curve.png
 python3 film.py compare <video A> <video B>            the two films one above the other, 3 images per second -> compare.png
+python3 film.py review <folder> <video> [video B]     what a fresh critic needs: timed pages of images, big frames, sound curve
 python3 film.py build <folder> <sound.m4a> [v]      final frames + sound -> film.mp4, then checks it"""
 import json,os,re,shutil,subprocess,sys
 from pathlib import Path
@@ -86,8 +87,23 @@ def curve(f):
     D.line([(X(i),390-min(60,v)*4) for i,v in enumerate(d)],fill=(255,150,60),width=2);D.line([(X(i),390-v) for i,v in enumerate(lum)],fill=(120,200,255),width=2)
     if len(M):D.line([(t*k,390-max(0,(v+45))*6) for t,v in M],fill=(120,255,140),width=2)
     D.text((6,150),"orange motion  blue light  green loudness",fill=(220,220,220));o=f.with_name(f"curve-{f.stem}.png");I.save(o);print(o)
+def review(d,vs):
+    import numpy as np
+    from PIL import Image,ImageDraw,ImageFont
+    d.mkdir(parents=True,exist_ok=True);fnt=ImageFont.load_default(size=20)
+    for k,f in enumerate(vs):
+        n="AB"[k] if len(vs)>1 else "film";dur=float(run("ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f));w,h=[int(x) for x in run("ffprobe","-v","error","-select_streams","v","-show_entries","stream=width,height","-of","csv=p=0",f).strip().strip(",").split(",")[:2]]
+        W=480 if w>h else 300;H=W*h//w//2*2;c=5 if w>h else 8;R=6 if w>h else 3;F=6;x=raw(f,W,H,F).astype(np.uint8)          # 6 images per second: enough to follow every gesture
+        for q in range(0,len(x),c*R):
+            I=Image.new("RGB",(c*(W+6),R*(H+30)),"white");D=ImageDraw.Draw(I)
+            for i,y in enumerate(x[q:q+c*R]):I.paste(Image.fromarray(y),(i%c*(W+6),i//c*(H+30)+26));D.text((i%c*(W+6)+4,i//c*(H+30)+1),f"{(q+i)/F:.2f} s",fill="black",font=fnt)
+            I.save(d/f"{n}-{q//(c*R)+1:02d}.png")
+        for i in range(6):ff("-v","error","-ss",f"{dur*(i+.6)/6.2:.2f}","-i",f,"-frames:v",1,"-vf","scale=1280:-2",d/f"{n}-big-{dur*(i+.6)/6.2:05.2f}s.png")
+        L=ff("-i",f,"-af","ebur128","-f","null","-");M=[(float(a),float(b)) for a,b in re.findall(r"t: *([\d.]+) .*?M: *(-?[\d.]+)",L)]
+        (d/f"{n}-sound.txt").write_text("loudness every half second (LUFS): "+" ".join(f"{t:.1f}s:{m:.0f}" for t,m in M[4::5]))
+    print(d)
 a=sys.argv[1:];v="-v" if a and a[-1]=="v" else "";a=a[:-1] if v else a
-if len(a)<2 or a[0] not in("new","sheet","strip","curve","compare","choose","build"):sys.exit(__doc__)
+if len(a)<2 or a[0] not in("new","sheet","strip","curve","compare","review","choose","build"):sys.exit(__doc__)
 d=Path(a[1]).resolve()
 if a[0]=="new":
     if d.exists():sys.exit(f"{d} already exists")
@@ -95,6 +111,7 @@ if a[0]=="new":
 elif a[0]=="strip":strip(d,*a[2:])
 elif a[0]=="curve":curve(d)
 elif a[0]=="compare":compare(d,Path(a[2]).resolve())
+elif a[0]=="review":review(d,[Path(x).resolve() for x in a[2:4]])
 elif a[0]=="sheet":sheet(d/(a[2]+v),30 if a[2]=="draft" else 60)
 elif a[0]=="choose":choose(d,v)
 else:build(d,Path(a[2]).resolve(),v)
