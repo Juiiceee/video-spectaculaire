@@ -37,7 +37,7 @@ float both(vec3 p,bool ins,out int m,out bool s){int a,b;float d=solid(p,a),c=cl
 vec3 nor(vec3 p,bool s){vec2 e=vec2(.0012,-.0012);int z;
 #define F(q) (s?solid(q,z):clear(q,z))
  return normalize(e.xyy*F(p+e.xyy)+e.yyx*F(p+e.yyx)+e.yxy*F(p+e.yxy)+e.xxx*F(p+e.xxx));}
-float march(vec3 ro,vec3 rd,bool ins,out int m,out bool s){float t=.002;for(int i=0;i<160;i++){float d=both(ro+rd*t,ins,m,s);if(d<.0006*(1.+t*.25))return t;t+=max(d,.0008)*.9;if(t>FAR)break;}return -1.;}
+float march(vec3 ro,vec3 rd,bool ins,out int m,out bool s){float t=.002,d=1.;for(int i=0;i<160;i++){d=both(ro+rd*t,ins,m,s);if(d<.0006*(1.+t*.25))return t;t+=max(d,.0008)*.9;if(t>FAR)break;}int q;bool z;return t<FAR&&d<.001*t&&both(ro+rd*t*1.01,ins,q,z)<d*.95?t:-1.;}   // out of steps while skimming a surface: that is a hit, otherwise the horizon looks torn
 vec3 ball(vec2 u){float z=u.x*2.-1.,a=u.y*2.*PI;return vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z);}
 vec3 hemi(vec3 n,vec2 u){return normalize(n+ball(u)*.999);}
 vec3 trace(vec3 ro,vec3 rd,vec2 uv){vec3 th=vec3(1),c=vec3(0);bool ins=false,soft=false;int im=0,df=0;

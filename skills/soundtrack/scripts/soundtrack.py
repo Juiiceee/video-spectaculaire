@@ -110,17 +110,21 @@ def scale_of(k,st=0):
     if not k:return None
     minor=k.endswith("m");r=PC.get(k.rstrip("m"));return None if r is None else frozenset((r+st+i)%12 for i in((0,2,3,5,7,8,10) if minor else(0,2,4,5,7,9,11)))
 class Mix:
-    def __init__(s,dur,bpm,hits=(),silences=(),energy=None):
+    def __init__(s,dur,bpm,hits=(),silences=(),energy=None,ramp=None):
         """bpm: a number, or [(second, bpm)] for a tempo that moves. hits: seconds where the picture strikes.
-        silences: (from,to) quiet on purpose. energy: [(second, 1-5)], the score written before any sound: it drives the level of the music and is checked at the end."""
+        silences: (from,to) quiet on purpose. energy: [(second, 1-5)], the score written before any sound: it drives the level of the music and is checked at the end.
+        ramp: the film's FILM.ramp, [(film second, story second)]. Every other time you give is then in story seconds, like in film.js; only dur is in film seconds."""
+        s.r=(lambda t:float(np.interp(t,[b for _,b in ramp],[a for a,_ in ramp]))) if ramp else float
+        R=lambda pts:[(s.r(t),v) for t,v in pts];energy=energy and R(energy);hits=map(s.r,hits);silences=[(s.r(a),s.r(b)) for a,b in silences];bpm=R(bpm) if isinstance(bpm,(list,tuple)) else bpm
         s.dur,s.hits,s.silences,s.energy=dur,list(hits),list(silences),energy;s.N=int(dur*SR);s.time=np.arange(s.N)/SR;s.parts=[];s.f=np.zeros((s.N,2));s.holes=[];s.keys=[];s.used=[]
         s.bpm=np.interp(s.time,*zip(*bpm)) if isinstance(bpm,(list,tuple)) else np.full(s.N,float(bpm));s.beats=np.concatenate([[0],np.cumsum(s.bpm/60/SR)])[:-1]
     def at(s,beat):"second at which this beat falls";return float(np.interp(beat,s.beats,s.time))
     def curve(s,pts):return np.interp(s.time,*zip(*pts))
-    def stop(s,a,b):"the music is cut at a and comes back at b; its room keeps ringing";s.holes.append((a,b));s.silences.append((a,b))
+    def stop(s,a,b):"the music is cut at a and comes back at b; its room keeps ringing";a,b=s.r(a),s.r(b);s.holes.append((a,b));s.silences.append((a,b))
     def part(s,name,level,play,role="chords",pan=0,cut=None,gain=None,room=None,fade=(.01,.35),key=0,start=0):
         """level: LUFS. play: [(from,to)]. role: drums|bass|chords. cut: [(t,Hz)] low-pass automation. gain: [(t,dB)].
         key: semitones up or down. start: the second where the loop's first beat lands (put it on a hit). Any tempo: the loop is stretched to follow the film."""
+        play=[(s.r(a),s.r(b)) for a,b in play];start=s.r(start);cut=cut and [(s.r(t),v) for t,v in cut];gain=gain and [(s.r(t),v) for t,v in gain]
         f=loops(name);d=info(f);x=load(f,key);L=len(x);n=d["beats"];b0=np.interp(start,s.time,s.beats);ratio=(L*2**(key/12)/SR*np.median(s.bpm)/60)/n
         k=min((.5,1,2),key=lambda k:abs(np.log(ratio/k)));n*=k;ratio/=k      # a 65 BPM loop also fits 130: count it in double or half time
         if abs(ratio-1)>.2:print(f"{name}: recorded at {d['bpm']} BPM, stretched by {abs(1/ratio-1)*100:.0f}%: listen for artefacts")
@@ -144,7 +148,7 @@ class Mix:
         s.parts.append((role,y,{"drums":.10,"bass":.04,"chords":.28}[role] if room is None else room))
     def fx(s,x,t,level,pan=0):
         """level: peak dB."""
-        i=int(round(t*SR));x=st2(x);k=max(0,-i);x=x[k:];i=max(0,i);x=x[:max(0,s.N-i)]*db(level)*np.array([np.cos((pan+1)*np.pi/4),np.sin((pan+1)*np.pi/4)])*1.414;s.f[i:i+len(x)]+=x
+        i=int(round(s.r(t)*SR));x=st2(x);k=max(0,-i);x=x[k:];i=max(0,i);x=x[:max(0,s.N-i)]*db(level)*np.array([np.cos((pan+1)*np.pi/4),np.sin((pan+1)*np.pi/4)])*1.414;s.f[i:i+len(x)]+=x
     def write(s,path,target=-14.5,end_fade=.7):
         drums=sum((y for r,y,_ in s.parts if r=="drums"),np.zeros((s.N,2)));k=np.abs(filt(drums,0,110)).max(1)
         if k.max()>0:                                          # the kick pushes bass and chords down a little: they breathe together
@@ -160,7 +164,7 @@ class Mix:
         m=m*db(-14.5-lufs(m));a,d=raw(m)
         r=ff(["-v","error",*a,"-af","acompressor=threshold=-12dB:ratio=1.5:attack=25:release=180","-f","f32le","-"],d);m=np.frombuffer(r.stdout,"<f4").reshape(-1,2)
         for _ in range(3):                                     # the limiter eats some level: aim again
-            a,d=raw(m*db(target-lufs(m)));m=np.frombuffer(ff(["-v","error",*a,"-af","alimiter=limit=0.79:level=0:attack=3:release=80","-f","f32le","-"],d).stdout,"<f4").reshape(-1,2)
+            a,d=raw(m*db(target-lufs(m)));m=np.frombuffer(ff(["-v","error",*a,"-af","alimiter=limit=0.75:level=0:attack=3:release=80","-f","f32le","-"],d).stdout,"<f4").reshape(-1,2)
         a,d=raw(m);ff(["-v","error","-y",*a,"-t",str(s.dur),"-c:a","aac","-b:a","256k",path],d)
         open(os.path.splitext(path)[0]+".sources.txt","w").write("\n".join(["Apple Loops (GarageBand / Logic Pro content, https://support.apple.com/en-us/102034):",*sorted(set(s.used)),"Everything else: synthesised by soundtrack.py"])+"\n")
         return s.check(path)

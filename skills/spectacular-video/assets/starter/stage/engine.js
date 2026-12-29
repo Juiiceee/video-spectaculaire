@@ -52,10 +52,12 @@ async function init(q){const c=$("c");c.width=W*q;c.height=H*q;c.style.cssText="
 const loc=p=>{const g=window.g;return new Proxy({},{get:(o,n)=>o[n]??=g.getUniformLocation(p,n)})};
 // 2D drawing layer: over(x,t) is drawn at several instants and averaged, so it blurs like the rest
 function overlay(t,sh){const g=window.g,c=$("c"),n=FILM.oversub||8,w=c.width,h=c.height,s=w/W;const o=window.OC??=new OffscreenCanvas(w,h),x=o.getContext("2d",{willReadFrequently:true});const draw=tt=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(s,0,0,s,0,0);x.globalAlpha=1;return over(x,tt)};
- let d;const some=draw(t+sh*.5/n);if(some===false)d=new Uint8Array(w*h*4);else{const acc=new Uint16Array(w*h*4);for(let i=0;i<n;i++){if(i)draw(clipT(t,t+sh*(i+.5)/n));const q=x.getImageData(0,0,w,h).data;for(let j=0;j<acc.length;j+=4){const a=q[j+3];if(a){acc[j]+=q[j]*a/255;acc[j+1]+=q[j+1]*a/255;acc[j+2]+=q[j+2]*a/255;acc[j+3]+=a}}}d=new Uint8Array(acc.length);for(let j=0;j<acc.length;j++)d[j]=acc[j]/n+.5}
+ let d;const some=draw(clipT(t,t+sh*.5/n));if(some===false)d=new Uint8Array(w*h*4);else{const acc=new Uint16Array(w*h*4);for(let i=0;i<n;i++){if(i)draw(clipT(t,t+sh*(i+.5)/n));const q=x.getImageData(0,0,w,h).data;for(let j=0;j<acc.length;j+=4){const a=q[j+3];if(a){acc[j]+=q[j]*a/255;acc[j+1]+=q[j+1]*a/255;acc[j+2]+=q[j+2]*a/255;acc[j+3]+=a}}}d=new Uint8Array(acc.length);for(let j=0;j<acc.length;j++)d[j]=acc[j]/n+.5}
  g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,OV);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texSubImage2D(g.TEXTURE_2D,0,0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,d);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false)}
-const clipT=(t,tt)=>{for(const x of FILM.cuts||[])if(t<x-1e-6&&tt>=x)return x-1e-4;return tt};   // blur never crosses a cut
-function frame(t,N){const g=window.g,w=$("c").width,h=$("c").height,sh=FILM.shutter??1/60;if(window.paint)paint(t);if(window.over)overlay(t,sh);
+// FILM.ramp=[[film second,story second],...]: speed ramps. U, over, paint and cuts are written in story seconds; dur is in film seconds
+const story=t=>{const r=FILM.ramp;if(!r)return t;let i=1;while(i<r.length-1&&t>=r[i][0])i++;const[a,b]=r[i-1],[c,d]=r[i];return b+(t-a)*(d-b)/(c-a)};
+const clipT=(t,tt)=>{t=story(t+1e-7);tt=story(tt+1e-7);for(const x of FILM.cuts||[])if(t<x-1e-6&&tt>=x)return x-1e-4;return tt};   // blur never crosses a cut
+function frame(t,N){const g=window.g,w=$("c").width,h=$("c").height,sh=FILM.shutter??1/60;if(window.paint)paint(story(t));if(window.over)overlay(t,sh);
  g.viewport(0,0,w,h);g.bindFramebuffer(g.FRAMEBUFFER,A.f);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
  const L=window.L??=loc(P),K=window.K??=loc(Q),px=new Float32Array(4),z=[0,0,0,0];
  g.useProgram(P);g.uniform1i(L.uTex0,1);g.uniform1i(L.uTex1,2);g.uniform1i(L.uType,3);g.uniform2f(L.uRes,w,h);g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D_ARRAY,TT);
