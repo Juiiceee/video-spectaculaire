@@ -77,6 +77,8 @@ Run `node render.js final` in the background, then `film.py build <folder> sound
 ## 7. Deliver
 Give the path of the video, a short post in the user's own tone, what is staged, and a reminder to check the licence of the sounds. The user does the publishing.
 
+**Tidy up, once they have said the film is right** and every format they want is rendered: `film.py tidy <folder>`. It leaves `film.mp4` and `source/` (code, sounds, script: a few MB) and deletes the calculated images, drafts and tools. Never before: a retouch reuses the images already calculated. To change the film later, run `npm install --prefix <folder>/source`, work in `source/`, then tidy `source/` the same way.
+
 ## 8. Keep the notebook
 Update `notebook.md` as soon as the user has given an opinion: it is what makes the next video better.
 - their feedback, turned into a general rule with its reason;

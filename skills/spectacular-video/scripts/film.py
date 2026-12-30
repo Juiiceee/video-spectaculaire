@@ -6,7 +6,8 @@ python3 film.py curve <video>                          motion, light, colour and
 python3 film.py compare <video A> <video B>            the two films one above the other, 3 images per second -> compare.png
 python3 film.py review <folder> <video> [video B]     what a fresh critic needs: timed pages of images, big frames, sound curve
 (<video> can also be a film folder: its draft is then assembled into draft.mp4, with the first track of sounds/ if there is one)
-python3 film.py build <folder> <sound.m4a> [fast] [v]      final frames + sound -> film.mp4, then checks it. fast: the express frames -> film-fast.mp4"""
+python3 film.py build <folder> <sound.m4a> [fast] [v]      final frames + sound -> film.mp4, then checks it. fast: the express frames -> film-fast.mp4
+python3 film.py tidy <folder>                        once the user has approved the film: keeps the film and source/ (what is needed to change it), deletes what can be made again"""
 import json,os,re,shutil,subprocess,sys
 from pathlib import Path
 KIT=Path(__file__).resolve().parents[1]/"assets/starter"
@@ -110,8 +111,28 @@ def review(d,vs):
         L=ff("-i",f,"-af","ebur128","-f","null","-");M=[(float(a),float(b)) for a,b in re.findall(r"t: *([\d.]+) .*?M: *(-?[\d.]+)",L)]
         (d/f"{n}-sound.txt").write_text("loudness every half second (LUFS): "+" ".join(f"{t:.1f}s:{m:.0f}" for t,m in M[4::5]))
     print(d)
+def tidy(d):
+    out,src=(d.parent,d) if d.name=="source" else (d,d/"source")
+    if not (d/"stage/film.js").exists():sys.exit(f"{d} is not a film folder")
+    films=[f for f in d.glob("film*.mp4") if f.stem in("film","film-v","film-fast","film-fast-v")]
+    if not films:sys.exit("no finished film here: nothing deleted")
+    for f in films:run("ffprobe","-v","error","-show_entries","stream=codec_type",f)      # a broken film stops everything
+    size=lambda:sum(f.stat().st_size for f in out.rglob("*") if f.is_file() and not f.is_symlink())/1e6
+    a=size()
+    for n in["final","fast","draft"]:
+        for k in(n,n+"-v"):shutil.rmtree(d/k,ignore_errors=True)
+    for n in("check","versions","node_modules"):shutil.rmtree(d/n,ignore_errors=True)
+    for p in("draft.mp4","choose.html","compare.html","sheet.png","compare.png","strip-*.png","curve-*.png","*.log",".DS_Store"):
+        for f in d.glob(p):f.unlink()
+    src.mkdir(exist_ok=True)
+    if d!=src:
+        for f in list(d.iterdir()):
+            if f!=src and f not in films:shutil.move(f,src/f.name)
+    else:
+        for f in films:f.replace(out/f.name)
+    print(f"{out}: {a:.0f} MB -> {size():.0f} MB\n"+"\n".join(sorted(f.name+("/" if f.is_dir() else "") for f in out.iterdir())))
 a=sys.argv[1:];v="-v" if a and a[-1]=="v" else "";a=a[:-1] if v else a
-if len(a)<2 or a[0] not in("new","sheet","strip","curve","compare","review","choose","build"):sys.exit(__doc__)
+if len(a)<2 or a[0] not in("new","sheet","strip","curve","compare","review","choose","build","tidy"):sys.exit(__doc__)
 d=Path(a[1]).resolve()
 if a[0]=="new":
     if d.exists():sys.exit(f"{d} already exists")
@@ -122,4 +143,5 @@ elif a[0]=="compare":compare(video(d),video(a[2]))
 elif a[0]=="review":review(d,[video(x) for x in a[2:4]])
 elif a[0]=="sheet":sheet(d/(a[2]+v),60 if a[2]=="final" else 30)
 elif a[0]=="choose":choose(d,v)
+elif a[0]=="tidy":tidy(d)
 else:build(d,Path(a[2]).resolve(),v,a[3:]==["fast"])
