@@ -6,7 +6,8 @@ const FA=8.0,HW=9.95,CD=10.25,AP=12,LD=13.5,EN=17.5,BY=19.5,LIL="#D6C9FF";let CL
 const SEG=[["w",LD-.5,120,"Made for Kve, a wine cellar app"],["f",LD+1.5,120,"Made for Facio, an invoicing app"]];
 async function setup(){TXT.forEach((s,i)=>type(i,s,i===8?{...F8,gap:.045}:F8));for(const[k,,n]of SEG)CLIP[k]=await Promise.all([...Array(n).keys()].map(async i=>createImageBitmap(await(await fetch(`clip-${k}${String(i+1).padStart(3,"0")}.jpg`)).blob())))}
 // their images are not included: clip-w001.jpg, clip-f001.jpg…, extracted with ffmpeg
-function paint(t){if(t<LD-.6||t>EN)return;const[k,at,n]=SEG.findLast(g=>t>=g[1])||SEG[0],i=Math.min(n-1,Math.max(0,Math.floor((t-at)*60)));if(k+i===shown)return;shown=k+i;const c=new OffscreenCanvas(1280,720);c.getContext("2d").drawImage(CLIP[k][i],0,0,1280,720);up(0,c)}
+function paint(t){if(t<LD-.6||t>EN)return;const[k,at,n]=SEG.findLast(g=>t>=g[1])||SEG[0],i=Math.min(n-1,Math.max(0,Math.floor((t-at)*60)));if(k+i===shown)return;shown=k+i;const c=new OffscreenCanvas(1280,720);b=CLIP[k][i],p=i/60,q=ss(.78,1.1,p),r=ss(1.25,1.7,p),z=k==="f"?[mx(mx(.238,.05,q),0,r),mx(mx(0,.1,q),.2,r),mx(mx(.72,.9,q),.8,r)]:[0,0,1];   // the second film is framed tighter: one object at a time
+ c.getContext("2d").drawImage(b,z[0]*b.width,z[1]*b.height,z[2]*b.width,z[2]*b.height,0,0,1280,720);up(0,c)}
 const EM=1.5,BASE=.58*EM,END=(i,em=EM)=>(TY[i].e.at(-1)+.42)*em;
 const X=[0,12.2,20.6,30.6];                                                // centre of each word along the line: one single tracking shot
 const IV="#EFE9DD",FOG="#C7D2D8",NIGHT="#3A2C26",OR="#FF5A1F",CO="#1F3DFF";
@@ -77,9 +78,9 @@ const say=(x,s,X,Y,t,a,b,{size=44,w=600,c="#1a1a1e",al="left"}={})=>{if(t<a||t>b
 // name tag, like the cursor of somebody else in a shared document. it opens until it is the whole picture, then closes on the next film's tag
 const tagw=(x,s)=>{x.font="700 56px Film";x.letterSpacing="-1.7px";return x.measureText(s).width+72};
 const box=(x,l,y,w,h,r)=>{x.fillStyle=CO;x.beginPath();x.roundRect(l,y,w,h,[r,r*.15,r,r]);x.fill()};
-function tags(x,t){const i=SEG.findLastIndex(g=>t>=g[1]);if(t<LD+.08||t>=EN)return;const[,a,,s]=SEG[i],w=tagw(x,s),y=H-130,n=SEG[i+1],o=n?inn((t-n[1]+.20)/.18,2.6):0,c=i?1-out((t-a-.02)/.26,3):0,f=Math.max(o,c),k=i?1:spr(t-LD-.08,16,9),q=n?0:inn((t-EN+.56)/.12);
- const m=(p,v)=>p+(v-p)*f;x.save();if(f===0){x.translate(W-90,y);x.scale(k*(1-q)+.001,k*(1-q)+.001);x.translate(90-W,-y)}
- box(x,m(W-90-w,-20),m(y,-20),m(w,W+40),m(104,H+40),26*(1-f)+.01);x.globalAlpha=cl(1-f*5);x.fillStyle="#fff";x.textAlign="left";x.fillText(s,W-90-w+36,y+71);x.restore()}
+function tags(x,t){const i=SEG.findLastIndex(g=>t>=g[1]);if(t<LD+.08||t>=EN)return;const[,a,,s]=SEG[i],w=tagw(x,s),y=56,n=SEG[i+1],o=n?inn((t-n[1]+.20)/.18,2.6):0,c=i?1-out((t-a-.02)/.26,3):0,f=Math.max(o,c),k=i?1:spr(t-LD-.08,16,9),q=n?0:inn((t-EN+.56)/.12);
+ const m=(p,v)=>p+(v-p)*f;x.save();if(f===0){x.translate(W-50,y);x.scale(k*(1-q)+.001,k*(1-q)+.001);x.translate(50-W,-y)}
+ box(x,m(W-50-w,-20),m(y,-20),m(w,W+40),m(104,H+40),26*(1-f)+.01);x.globalAlpha=cl(1-f*5);x.fillStyle="#fff";x.textAlign="left";x.fillText(s,W-50-w+36,y+71);x.restore()}
 function over(x,t){const S=(...a)=>say(x,...a),C={al:"center",c:"#fff"};
  S("Every frame is code.",W/2,H/2+40,t,CD+.42,AP-.34,{...C,size:150,w:800});
  S("Not one generated image.",W/2,H/2+150,t,CD+.55,AP-.34,{...C,size:64});

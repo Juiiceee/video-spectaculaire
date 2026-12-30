@@ -58,7 +58,8 @@ function overlay(t,sh){const g=window.g,c=$("c"),n=FILM.oversub||8,w=c.width,h=c
 // FILM.ramp=[[film second,story second],...]: speed ramps. U, over, paint and cuts are written in story seconds; dur is in film seconds
 const story=t=>{const r=FILM.ramp;if(!r)return t;let i=1;while(i<r.length-1&&t>=r[i][0])i++;const[a,b]=r[i-1],[c,d]=r[i];return b+(t-a)*(d-b)/(c-a)};
 const clipT=(t,tt)=>{t=story(t+1e-7);tt=story(tt+1e-7);for(const x of FILM.cuts||[])if(t<x-1e-6&&tt>=x)return x-1e-4;return tt};   // blur never crosses a cut
-function frame(t,N){const g=window.g,w=$("c").width,h=$("c").height,sh=FILM.shutter??1/60;if(window.paint)paint(story(t));if(window.over)overlay(t,sh);
+function frame(t,N){const g=window.g,w=$("c").width,h=$("c").height,sh=FILM.shutter??1/60;if(window.paint)paint(story(t)+1e-5);                                 // a hair late, so that floor(t*60) on an embedded film never doubles one frame and skips the next
+ if(window.over)overlay(t,sh);
  g.viewport(0,0,w,h);g.bindFramebuffer(g.FRAMEBUFFER,A.f);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
  const L=window.L??=loc(P),K=window.K??=loc(Q),px=new Float32Array(4),z=[0,0,0,0];
  g.useProgram(P);g.uniform1i(L.uTex0,1);g.uniform1i(L.uTex1,2);g.uniform1i(L.uType,3);g.uniform2f(L.uRes,w,h);g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D_ARRAY,TT);
