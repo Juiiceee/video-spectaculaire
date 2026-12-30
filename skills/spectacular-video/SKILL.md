@@ -16,6 +16,8 @@ Read the project: README, screens, real data, logo, colours, typeface. Change no
 - **One or more features**: check in the code what each one really does, and under what conditions. Several features become a single story, for example the journey of one object.
 - **A release** ("from A to B"): read the notes of every version after A up to B (`git tag`, `git log A..B`, `gh release view`, changelog). If a version is missing locally, read it on GitHub rather than running `git pull`. Keep **one** headline feature, 2 or 3 small ones at most, and leave internal fixes out. If nothing visible changed, say so, and suggest 6 to 10 s on one detail, or no video.
 
+**Write the pitch in one sentence before looking for an idea**: what the product is for, in the words of someone who uses it. Then list its features as main or secondary, from the README and the code. The film is about the main one; a charming secondary feature must not become what the product seems to be (an invoicing app with a time tracker is not a time tracker).
+
 Everything the film claims must be true. If a piece of data is staged (invented name, example), tell the user.
 
 ## 2. Find the idea, pitch the best, wait for a choice
@@ -29,6 +31,10 @@ A lead is strong when:
 - the product is **really there**: its data, its screens, its shapes.
 
 Pitch 2 or 3 in a few lines each: the sentence, the material, the sequence with its seconds, the last image, and the one shot that makes people ask how it was done. Say which you prefer and why. When the user gives references, extract frames with ffmpeg and study them: take the principles, never the shots.
+
+**The user approves the script before any picture is made**: the pitch sentence, then a table of 5 or 6 rows (seconds, what we see, text on screen). A wrong story costs a minute to fix here and a day later. If the user is away, say which script you chose and why.
+
+**The story must be understood without reading.** Many people watch the first time without reading a word. Cover the text column: does the "what we see" column still tell what the product does? Check it with someone new, as in `references/critique.md`, "The script, read cold". A joke that lives in a small date or caption needs a second, visible sign: say the change of subject or scale with the picture.
 
 Length: 15 to 20 s for a big announcement, 6 to 10 s for a small one.
 

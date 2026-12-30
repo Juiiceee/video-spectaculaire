@@ -21,3 +21,10 @@ Prompt (fill in the folder, change nothing else, do not say who made it, what it
 For a blind pair, add: *"There are two films, A and B. Answer for both, then say which one you would put in your showreel and why."* Swap which one is A from one round to the next.
 
 How to use it: fix the most serious point first, not the easiest. A misunderstanding of the product outranks any flaw in the picture. If two critics in a row stumble at the same second, the shot is wrong, however much you like it. A critic always finds three weakest shots, because you asked for them: what counts is whether they are faults, and whether the next critic finds them too. A critic can also be wrong: check the frame at full size before changing it.
+
+## The script, read cold
+Before the first picture, give a new sub-agent only the "seconds" and "what we see" columns, without the texts, the product's name or your intentions, and ask:
+
+> This is the storyboard of a short product film, without its texts. What does the product do, and for whom? What is its main feature? Is anything false or odd in real life? Which row did you not understand?
+
+If the answer names a secondary feature, or trips on a fact (wine that spoils in nine minutes), rewrite the script, not the caption. Do the same with the finished draft: the critic's first answer must match the pitch sentence.
