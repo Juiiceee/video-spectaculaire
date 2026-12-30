@@ -15,6 +15,7 @@ Light is computed on the graphics card, frame by frame, in a headless Chromium. 
 node render.js stills 0.8,4,9 [samples] [v]  -> check/        full size
 node render.js strip 7.6 8.3 [step] [v]      -> check/        every frame of a passage, side by side
 node render.js draft [from to] [fresh] [v]   -> draft/        half size, 30 fps, 10 samples
+node render.js fast [from to] [fresh] [v]    -> fast/         1080p, 30 fps, 10 samples: the express version
 node render.js final [from to] [fresh] [v]   -> final/        1080p, 60 fps, 32 samples
 ```
 A stopped render resumes where it was. If the film changed it refuses: `fresh` redoes everything, `from to` (seconds) redoes one passage. One render at a time: they share the graphics card, and several tabs gain nothing.

@@ -1,12 +1,12 @@
 """python3 film.py new <folder>                    copy the starting kit and install it
-python3 film.py sheet <folder> draft|final [v]      contact sheet, 2 images per second -> sheet.png
+python3 film.py sheet <folder> draft|fast|final [v]      contact sheet, 2 images per second -> sheet.png
 python3 film.py choose <folder> [v]                 newest picture (draft or film.mp4) + every sounds/*.m4a -> choose.html
 python3 film.py strip <video> <from> <to> [fps]        every frame of a passage side by side -> strip-….png next to the video
 python3 film.py curve <video>                          motion, light, colour and loudness second by second, dead passages -> curve.png
 python3 film.py compare <video A> <video B>            the two films one above the other, 3 images per second -> compare.png
 python3 film.py review <folder> <video> [video B]     what a fresh critic needs: timed pages of images, big frames, sound curve
 (<video> can also be a film folder: its draft is then assembled into draft.mp4, with the first track of sounds/ if there is one)
-python3 film.py build <folder> <sound.m4a> [v]      final frames + sound -> film.mp4, then checks it"""
+python3 film.py build <folder> <sound.m4a> [fast] [v]      final frames + sound -> film.mp4, then checks it. fast: the express frames -> film-fast.mp4"""
 import json,os,re,shutil,subprocess,sys
 from pathlib import Path
 KIT=Path(__file__).resolve().parents[1]/"assets/starter"
@@ -39,9 +39,9 @@ def video(p):
     p=Path(p).resolve()
     if not p.is_dir():return p
     o=p/"draft.mp4";s=sorted((p/"sounds").glob("*.m4a"))[:1];frames(p/"draft",30);ff("-v","error","-framerate",30,"-i",p/"draft/%05d.jpg",*(["-i",s[0],"-c:a","copy"] if s else []),"-vf",COL,"-crf",18,*TAG,o);return o
-def build(d,snd,v):
-    src=d/("final"+v);n,dur=frames(src,60);o=d/f"film{v}.mp4"
-    ff("-v","error","-framerate",60,"-i",src/"%05d.jpg","-i",snd,"-map","0:v","-map","1:a","-t",dur,"-vf",COL,"-c:v","libx264","-preset","medium","-crf",15,"-maxrate","40M","-bufsize","80M",*TAG,"-c:a","copy",o)
+def build(d,snd,v,fast=False):
+    fps=30 if fast else 60;src=d/(("fast" if fast else "final")+v);n,dur=frames(src,fps);o=d/f"film{'-fast' if fast else ''}{v}.mp4"
+    ff("-v","error","-framerate",fps,"-i",src/"%05d.jpg","-i",snd,"-map","0:v","-map","1:a","-t",dur,"-vf",COL,"-c:v","libx264","-preset","medium","-crf",21 if fast else 15,"-maxrate","40M","-bufsize","80M",*TAG,"-c:a","copy",o)
     bad=[];p=json.loads(run("ffprobe","-v","error","-count_packets","-show_entries","stream=codec_type,nb_read_packets,duration","-of","json",o))["streams"]
     vi,au=[next(x for x in p if x["codec_type"]==t) for t in("video","audio")]
     if int(vi["nb_read_packets"])!=n:bad.append("frame count")
@@ -52,9 +52,9 @@ def build(d,snd,v):
     if abs(I+14.5)>1.5:bad.append("loudness")
     if pk>-.8:bad.append("sound peak")
     mean=lambda f,*a:[int(b) for b in subprocess.run(["ffmpeg","-v","error",*a,"-i",str(f),"-frames:v","1","-vf",("" if a else "scale=in_range=pc,")+"format=rgb24,scale=1:1:flags=area","-f","rawvideo","-"],capture_output=True).stdout]
-    i=n//2;x,y=mean(src/f"{i:05d}.jpg"),mean(o,"-ss",f"{(i-.5)/60:.4f}")
+    i=n//2;x,y=mean(src/f"{i:05d}.jpg"),mean(o,"-ss",f"{(i-.5)/fps:.4f}")
     if max(abs(a-b) for a,b in zip(x,y))>3:bad.append(f"colours moved {x} -> {y}")
-    print(f"{o}\n{n} images, {dur} s, {o.stat().st_size/1e6:.0f} MB, {I} LUFS, peak {pk} dB, colour {x} -> {y} | "+("OK" if not bad else "FIX: "+"; ".join(bad)));sheet(src,60)
+    print(f"{o}\n{n} images, {dur} s, {o.stat().st_size/1e6:.0f} MB, {I} LUFS, peak {pk} dB, colour {x} -> {y} | "+("OK" if not bad else "FIX: "+"; ".join(bad)));sheet(src,fps)
 def raw(f,w,h,fps,fmt="rgb24"):
     import numpy as np
     q=run("ffprobe","-v","error","-select_streams","v","-show_entries","stream=r_frame_rate","-of","csv=p=0",f).strip().strip(",").split("/");k=max(1,round(int(q[0])/int(q[1])/fps))   # one image in k: the time shown is the true one
@@ -120,6 +120,6 @@ elif a[0]=="strip":strip(video(d),*a[2:])
 elif a[0]=="curve":curve(video(d))
 elif a[0]=="compare":compare(video(d),video(a[2]))
 elif a[0]=="review":review(d,[video(x) for x in a[2:4]])
-elif a[0]=="sheet":sheet(d/(a[2]+v),30 if a[2]=="draft" else 60)
+elif a[0]=="sheet":sheet(d/(a[2]+v),60 if a[2]=="final" else 30)
 elif a[0]=="choose":choose(d,v)
-else:build(d,Path(a[2]).resolve(),v)
+else:build(d,Path(a[2]).resolve(),v,a[3:]==["fast"])

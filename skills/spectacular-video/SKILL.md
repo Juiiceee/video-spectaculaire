@@ -58,6 +58,12 @@ Render the key moments with `node render.js stills 0.8,4,9`, **look at them your
 After a change, redo only that passage: `node render.js draft from to`. When someone criticises a moment, look for the cause: "the dot is too far left" may also mean "there is nothing behind it".
 
 ## 6. Final render
+**Two qualities, one film.** Everything before this step is the same: idea, script, music, critics. Only the pictures change.
+- **express** (`node render.js fast`, then `film.py build <folder> sounds/<choice>.m4a fast`): full size, 30 images per second, fewer samples. For one feature, a small release, a post of the day, or when the user says "quick", "simple" or "express".
+- **final** (`node render.js final`): 60 images per second, finest light. For a launch.
+
+If the user did not say, ask once, giving both durations (a 20 s film on an Apple M5: 8 minutes in express, 43 in final). An express film can be rendered again in final quality later without changing anything.
+
 First measure the time per frame with `node render.js stills` on one instant of each scene, and announce a computed duration. Measure with nothing else using the graphics card, or the figure means nothing. 2 s per frame, so 40 minutes for 20 s at 60 fps, is a good target. A scene far above the others deserves to be lightened (see `engine.md`).
 
 Run `node render.js final` in the background, then `film.py build <folder> sounds/<choice>.m4a`. The script prints `OK` or `FIX`: fix every `FIX`. Then look at the contact sheet and a few full-size frames:

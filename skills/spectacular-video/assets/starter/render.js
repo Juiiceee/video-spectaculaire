@@ -1,12 +1,13 @@
 // node render.js stills 0.8,2,3.5 [samples]   -> check/0.80.png            full size stills
 // node render.js strip 7.6 8.3 [step]       -> check/strip-7.60.png      every frame of a passage side by side (step 2 = every other one)
 // node render.js draft [from to]              -> draft/00000.jpg       half size, 30 fps
+// node render.js fast [from to]               -> fast/00000.jpg            full size, 30 fps, fewer samples: the express version
 // node render.js final [from to]              -> final/00000.jpg           full size, 60 fps
 // add "v" for the vertical format, "fresh" to throw away the frames of an older version of the film. from/to in seconds.
 const {chromium}=require("playwright-core"),http=require("http"),fs=require("fs"),os=require("os"),path=require("path"),crypto=require("crypto");
 const D=path.join(__dirname,"stage"),TY={html:"text/html",js:"text/javascript",svg:"image/svg+xml",png:"image/png",jpg:"image/jpeg",woff2:"font/woff2"};
 const arg=process.argv.slice(2),flag=x=>{const i=arg.indexOf(x);if(i<0)return false;arg.splice(i,1);return true},V=flag("v"),NEW=flag("fresh"),[mode,a1,a2,a3]=arg;
-const M={stills:[1,+a2||32],strip:[.25,24,60],draft:[.5,10,30],final:[1,32,60]}[mode];if(!M){console.log("mode: stills | strip | draft | final");process.exit(1)}
+const M={stills:[1,+a2||32],strip:[.25,24,60],draft:[.5,10,30],final:[1,32,60],fast:[1,10,30]}[mode];if(!M){console.log("mode: stills | strip | draft | fast | final");process.exit(1)}
 const [scale,N,fps]=M,dir=path.join(__dirname,(mode==="stills"||mode==="strip"?"check":mode)+(V?"-v":""));
 const srv=http.createServer((q,r)=>{const f=q.url==="/"?"index.html":path.basename(q.url);try{const b=fs.readFileSync(path.join(D,f));r.writeHead(200,{"content-type":TY[f.split(".").pop()]||"text/plain"});r.end(b)}catch{r.writeHead(f==="favicon.ico"?204:404);r.end()}});
 const cache=path.join(os.homedir(),"Library/Caches/ms-playwright"),find=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()){if(/Framework/.test(e.name))continue;const r=find(p);if(r)return r}else if(/MacOS$/.test(d))return p}};
