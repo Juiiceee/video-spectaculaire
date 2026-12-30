@@ -62,7 +62,7 @@ After a change, redo only that passage: `node render.js draft from to`. When som
 - **express** (`node render.js fast`, then `film.py build <folder> sounds/<choice>.m4a fast`): full size, 30 images per second, fewer samples. For one feature, a small release, a post of the day, or when the user says "quick", "simple" or "express".
 - **final** (`node render.js final`): 60 images per second, finest light. For a launch.
 
-If the user did not say, ask once, giving both durations (a 20 s film on an Apple M5: 8 minutes in express, 43 in final). An express film can be rendered again in final quality later without changing anything.
+The two look almost the same: express has a little more grain on dark surfaces and half the images per second. Say so, and suggest express first. If the user did not say, let them choose once, giving both durations (a 20 s film on an Apple M5: 8 minutes in express, 43 in final). An express film can be rendered again in final quality later without changing anything.
 
 First measure the time per frame with `node render.js stills` on one instant of each scene, and announce a computed duration. Measure with nothing else using the graphics card, or the figure means nothing. 2 s per frame, so 40 minutes for 20 s at 60 fps, is a good target. A scene far above the others deserves to be lightened (see `engine.md`).
 
