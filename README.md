@@ -2,9 +2,13 @@
 
 **Two [Claude Code](https://claude.com/claude-code) skills that turn a project into a short launch video that doesn't look AI-made.**
 
+### ▶ [Watch the films with sound](https://juiiceee.github.io/video-spectaculaire/)
+
+They play right in your browser, nothing to download.
+
 [![The film: a text cursor becomes a screen, plays two films made with the skill, then writes its name](docs/film.gif)](https://juiiceee.github.io/video-spectaculaire/)
 
-**[Watch the films with sound](https://juiiceee.github.io/video-spectaculaire/)**: the skill filmed by itself, [Kve](https://github.com/Juiiceee/kve) and [Facio](https://github.com/Juiiceee/Facio).
+*Click the picture to open the page. Films: the skill filmed by itself, [Kve](https://github.com/Juiiceee/kve) and [Facio](https://github.com/Juiiceee/Facio).*
 
 Every frame is computed: real reflections, refraction, depth of field and motion blur, from shapes written in code. No video generator, no stock footage, no template. The music is built from recorded loops and cut to the picture.
 
