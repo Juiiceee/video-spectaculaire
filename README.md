@@ -2,9 +2,9 @@
 
 **Two [Claude Code](https://claude.com/claude-code) skills that turn a project into a short launch video that doesn't look AI-made.**
 
-[![The Kve film: a drop of wine splashes, fills a cellar and becomes a chart](docs/kve.gif)](docs/kve.mp4)
+[![The film: a text cursor becomes a screen, plays two films made with the skill, then writes its name](docs/film.gif)](docs/film.mp4)
 
-*Made with these tools for [Kve](https://github.com/Juiiceee/kve), a self-hosted wine cellar. [Watch it with sound](docs/kve.mp4) (17 s).*
+*The skill, filmed by itself. [Watch it with sound](docs/film.mp4) (21 s), or see the first film made for [Kve](https://github.com/Juiiceee/kve), a self-hosted wine cellar: [Kve](docs/kve.mp4) (17 s).*
 
 Every frame is computed: real reflections, refraction, depth of field and motion blur, from shapes written in code. No video generator, no stock footage, no template. The music is built from recorded loops and cut to the picture.
 
@@ -18,10 +18,11 @@ Open Claude Code in your project and ask:
 
 It works with you in steps, and you decide at each one:
 
-1. **Ideas.** It reads your project and pitches 2 or 3 concepts. You pick.
+1. **Ideas and script.** It finds the main thing your project does, pitches 2 or 3 concepts, then writes a short script. You approve it before any picture.
 2. **Stills.** You approve the look before anything moves.
-3. **Draft.** A moving version with 2 or 3 soundtracks to compare. You say what bothers you.
-4. **Final.** 1080p at 60 fps, horizontal or vertical, with automatic checks for missing, black or frozen frames, colour shifts and loudness.
+3. **Draft.** A moving version with 2 or 3 soundtracks to compare. Fresh critics review it, and you say what bothers you.
+4. **Render.** 1080p, horizontal or vertical, in **express** (30 fps) or **final** (60 fps) quality, with automatic checks for missing, black or frozen frames, colour shifts and loudness.
+5. **Tidy.** Once you like it, only the film and its small source folder stay.
 
 It keeps a private notebook of your feedback and the ideas already used, so the next film starts from there.
 
@@ -48,11 +49,11 @@ The music comes from the Apple Loops that GarageBand and Logic Pro install. With
 
 - **macOS only for now.** The renderer asks for Metal, and the loops are Apple's. Ports are welcome.
 - **It is young.** A new subject means new shapes, so expect a few rounds of feedback. The source of two more films is in [`references/examples`](skills/spectacular-video/references/examples).
-- **Rendering takes time.** Count about 2 seconds per frame on an Apple M5: 40 minutes for a 20-second film at 60 fps. Drafts take about 90 seconds.
+- **Rendering takes time.** For a 20-second film on an Apple M5: about 8 minutes in express, 43 in final. The two look almost the same.
 - **Claude can't hear.** It measures the sound; you judge it.
 
 ## Licence
 
-Code: [MIT](LICENSE). The Geist typeface is under the [SIL Open Font License](skills/spectacular-video/assets/starter/stage/geist-OFL.txt). The Kve name and logo are not covered by the MIT licence.
+Code: [MIT](LICENSE). The Geist typeface is under the [SIL Open Font License](skills/spectacular-video/assets/starter/stage/geist-OFL.txt). The Kve and Facio names and logos are not covered by the MIT licence.
 
 No Apple Loops are included. Apple [allows them in your own commercial videos](https://support.apple.com/en-us/102034), but not redistributed as loops. Check the terms that apply to you before publishing.
