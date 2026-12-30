@@ -16,7 +16,7 @@ Read the timeline in the video's code (or find the cuts with ffmpeg) and write:
 If the energy is flat, or the peak lands on a weak image, the problem is the edit: propose a change there first. The strongest contrast is a drop to almost nothing just after the peak, when the picture stops too.
 
 ## 2. Two or three real alternatives
-Change the genre, tempo, instruments **and** structure, not only the melody: a brass band, plucked strings and nothing but drums are three proposals; three synth loops are one. At least one should surprise.
+Change the genre, tempo, instruments **and** structure, not only the melody: a brass band, plucked strings and nothing but drums are three proposals; three synth loops are one. At least one should surprise. Give each its own air in the calm passages too: with shared effects and no music, the opening, the silence and the ending are the same sound in every version.
 
 `python3 scripts/soundtrack.py 120` lists the families of loops up to 15% away from the tempo; `python3 scripts/soundtrack.py 120 funk brass conga` details those whose name or folder holds one of the words, with measured tempo and key (`t` = beats): loops are stretched to follow the film, even if its tempo moves. Beyond 15 to 20% the stretch starts to be heard: `part` warns you.
 
@@ -46,7 +46,7 @@ Change the genre, tempo, instruments **and** structure, not only the melody: a b
 - Repeated gestures vary by themselves; also vary size, force and `pan` with the place on screen.
 - Tune notes to the key. A series of objects becomes a melody.
 - Quiet passages need quiet effects. If a tiny gesture is as loud as the peak, the peak is gone: this is the most common reason for a flat mix.
-- An effect without a visible cause is one too many.
+- An effect without a visible cause is one too many. A line of text that lands without a sound, the last one above all, is the opposite fault.
 
 ## 5. Write and check
 ```python

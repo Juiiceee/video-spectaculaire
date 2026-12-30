@@ -2,7 +2,7 @@
 
 ## Editing
 - **Contrast between neighbours.** Wide then macro, still then violent, bright then dark, long then three short ones. Two shots of the same size in a row feel like slides.
-- **Every transition has a cause**: a shape that matches the next one, an object that fills the frame, an impact whose shock wave repaints the world, a change of scale that reveals we were inside something else. A fade is a confession. A match that brings back something already seen needs a new reason to be there.
+- **Every transition has a cause**: a shape that matches the next one, an object that fills the frame, an impact whose shock wave repaints the world, a change of scale that reveals we were inside something else. A matching shape convinces only if size, place and background colour match too, and if the first object has a reason to become the second; swapping in a third object to make the match work reads as a pretext. A fade is a confession. A match that brings back something already seen needs a new reason to be there.
 - **Hold time.** Freeze everything mid-gesture just after the fastest moment then choose: everything still, camera included, sound cut on the same image ("it stopped"), or only the camera drifting ("how is that done?"). Not half of each. Slow motion (`FILM.ramp`) is for a payoff that would otherwise go by in a blink.
 - **One sentence at a time**, fully readable for at least 0.9 s, longer for the sentence the film hinges on. Count from the end of its entrance to the start of its exit.
 - **One thing to watch.** When twenty objects change together, nobody sees anything. Follow one of them closely and let the others live around it.

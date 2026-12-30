@@ -31,6 +31,7 @@ function type(l,s,{font="700 100px Film",gap=0,track=-.03,draw}={}){const key=s+
  return TY[l]={key,w:pw/k,h:ph/k,x:at.map(a=>a[0]),y:at.map(a=>a[1]),e:ed,u:[pw/k,ph/k,k/TW,k/TH]}}
 // one row of uArr per letter for type3l. f(i,n) -> {y,turn,s}: lift in em, turn, size
 const letters=(l,f)=>TY[l].e.map((e,i,a)=>{const v=f(i,a.length);return[e,v.y||0,v.turn||0,v.s??1]});
+const ZERO=new Float32Array(256);
 const LOOK={exp:1,con:1,sat:1,film:0,bloom:.04,vig:.12,grain:.016,fringe:0,over:1,barrel:0,flash:0,tint:[1,1,1],lift:[0,0,0],flashc:[1,1,1],code:[0,60,0,0],codec:[.5,.5]};
 async function init(q){const c=$("c");c.width=W*q;c.height=H*q;c.style.cssText="width:100%;height:100%";document.body.className=V?"v":"h";
  document.querySelectorAll("i").forEach(e=>e.innerHTML="<b>"+e.innerHTML+"</b>");await Promise.all([400,500,600,700,800,900].map(w=>document.fonts.load(w+" 40px Film")));await Promise.all([...document.fonts].map(f=>f.load()));await Promise.all([...document.images].map(i=>i.decode()));
@@ -65,7 +66,7 @@ function frame(t,N){const g=window.g,w=$("c").width,h=$("c").height,sh=FILM.shut
  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);
  for(let i=0;i<N;i++){const tt=clipT(t,t+sh*((i*.618034+.5/N)%1)),S=[U(tt)].flat();                      // motion blur: each sample is another instant. One shot, or several sharing the picture through `wipe`
   S.forEach((v,j)=>{g.uniform1f(L.uSeed,i+1+j*501+Math.round(t*60)*97);g.uniform1f(L.uI,i+Math.round(t*60)*7%64);g.uniform1i(L.uScene,v.s||0);g.uniform1f(L.uT,v.t??tt);for(const n of"ABCDEF")g.uniform4fv(L["u"+n],v[n]||z);
-  if(v.arr)g.uniform4fv(L["uArr[0]"],v.arr.flat());
+  g.uniform4fv(L["uArr[0]"],v.arr?v.arr.flat():ZERO);                                 // a shot without arr starts from zero, never from the previous shot
   g.uniform3fv(L.uRo,v.ro);g.uniform3fv(L.uTa,v.ta);g.uniform3fv(L.uUp,v.up||[0,1,0]);g.uniform2fv(L.uCam,v.cam);g.uniform2fv(L.uShift,v.shift||[0,0]);
   g.uniform4fv(L.uKey,v.key||[.4,1,.5,.06]);g.uniform3fv(L.uKeyC,v.keyc||[0,0,0]);g.uniform4fv(L.uWipe,v.wipe||z);g.uniform4fv(L.uWipe2,v.wipe2||z);g.drawArrays(g.TRIANGLES,0,3)});
   if(i%8===7)g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,px)}

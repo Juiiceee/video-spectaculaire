@@ -169,7 +169,7 @@ class Mix:
         m=m*db(-14.5-lufs(m));a,d=raw(m)
         r=ff(["-v","error",*a,"-af","acompressor=threshold=-12dB:ratio=1.5:attack=25:release=180","-f","f32le","-"],d);m=np.frombuffer(r.stdout,"<f4").reshape(-1,2)
         for _ in range(3):                                     # the limiter eats some level: aim again
-            a,d=raw(m*db(target-lufs(m)));m=np.frombuffer(ff(["-v","error",*a,"-af","alimiter=limit=0.75:level=0:attack=3:release=80","-f","f32le","-"],d).stdout,"<f4").reshape(-1,2)
+            a,d=raw(m*db(target-lufs(m)));m=np.frombuffer(ff(["-v","error",*a,"-af",f"aresample={SR*4},alimiter=limit=0.75:level=0:attack=3:release=80,aresample={SR}","-f","f32le","-"],d).stdout,"<f4").reshape(-1,2)
         a,d=raw(m);ff(["-v","error","-y",*a,"-t",str(s.dur),"-c:a","aac","-b:a","256k",path],d)
         open(os.path.splitext(path)[0]+".sources.txt","w").write("\n".join(["Apple Loops (GarageBand / Logic Pro content, https://support.apple.com/en-us/102034):",*sorted(set(s.used)),"Everything else: synthesised by soundtrack.py"])+"\n")
         return s.check(path)
@@ -180,7 +180,7 @@ class Mix:
         want=lambda u:np.interp(u,*zip(*s.energy)) if s.energy else 3
         for i in range(2,len(L)):
             if L[i]-min(L[i-2],np.median(L[max(0,i-8):i+9]))<-6 and not quiet(t[i]) and want(t[i]+.25)>=want(t[i]-.5)-.7:bad.append(f"hole at {t[i]:.2f}s ({L[i]-L[i-2]:.0f} dB)")
-        A=x-0;I=lufs(x);pk=20*np.log10(np.abs(x).max());p=lambda lo,hi:10*np.log10(((filt(x,lo,hi) if hi else filt(x,lo))**2).mean()/(x**2).mean()+1e-9);sp=(p(0,150),p(150,2500),p(2500,0))
+        A=x-0;I=lufs(x);pk=max(float(v) for v in re.findall(r"Peak:\s+(-?[\d.]+)",ff(["-i",path,"-af","ebur128=peak=true:framelog=quiet","-f","null","-"]).stderr.decode()));p=lambda lo,hi:10*np.log10(((filt(x,lo,hi) if hi else filt(x,lo))**2).mean()/(x**2).mean()+1e-9);sp=(p(0,150),p(150,2500),p(2500,0))
         if pk>-.8:bad.append(f"peak {pk:.1f} dB")
         if abs(I+14.5)>1.5:bad.append(f"loudness {I}")
         if sp[0]>-1.2:bad.append(f"too much low end ({sp[0]:.1f} dB of the total)")

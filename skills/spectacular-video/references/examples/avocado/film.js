@@ -3,8 +3,8 @@ const YR=["14","11","11","11","11","11","85","85","85","14","14",0,0,"98","15","
 function ui(n=19,leg=1,hdr=1){const k=100,w=724,h=1510,c=new OffscreenCanvas(w*2,h*2),x=c.getContext("2d");x.scale(2,2);x.fillStyle="#fff";x.fillRect(0,0,w,h);
  const cx=v=>(v+3.62)*k,cy=v=>(7.55-v)*k;x.fillStyle="#111112";x.font="600 84px Film";x.letterSpacing="-4px";x.fillText("The cellar",44,170);x.letterSpacing="0px";x.font="400 32px Film";x.fillStyle="#666668";x.fillText(n+" bottles · 24 slots",46,224);
  let q=44;x.font="500 28px Film";for(const[a,on]of[["All",1],["Ready"],["Drink soon"],["Wait"],["Red"]]){const z=x.measureText(a).width+48;x.fillStyle=on?"#111112":"#f1f1ef";x.beginPath();x.roundRect(q,262,z,64,32);x.fill();x.fillStyle=on?"#fff":"#444446";x.fillText(a,q+24,304);q+=z+14}
- x.fillStyle="#f3f2f0";x.beginPath();x.roundRect(14,368,w-28,625,44);x.fill();if(hdr){x.fillStyle="#111112";x.font="600 40px Film";x.fillText("Rack",50,440);x.font="400 28px Film";x.fillStyle="#666668";x.textAlign="right";x.fillText(n+"/24",w-50,438);x.textAlign="center";x.font="500 22px Film";
- for(let i=0;i<6;i++)x.fillText(i+1,cx(i-2.5),500);for(let i=0;i<4;i++)x.fillText("ABCD"[i],26,cy(1.85-i)+8);}YR.forEach((y,i)=>{if(y)return;x.fillStyle="#e3e1dd";x.beginPath();x.arc(cx(i%6-2.5),cy(1.85-(i/6|0)),34,0,7);x.fill()});
+ x.fillStyle="#f3f2f0";x.beginPath();x.roundRect(14,368,w-28,625,44);x.fill();if(hdr>0){x.globalAlpha=hdr;x.fillStyle="#111112";x.font="600 40px Film";x.fillText("Rack",50,440);x.font="400 28px Film";x.fillStyle="#666668";x.textAlign="right";x.fillText(n+"/24",w-50,438);x.textAlign="center";x.font="500 22px Film";
+ for(let i=0;i<6;i++)x.fillText(i+1,cx(i-2.5),500);for(let i=0;i<4;i++)x.fillText("ABCD"[i],26,cy(1.85-i)+8);}x.globalAlpha=1;YR.forEach((y,i)=>{if(y)return;x.fillStyle="#e3e1dd";x.beginPath();x.arc(cx(i%6-2.5),cy(1.85-(i/6|0)),34,0,7);x.fill()});
  if(leg){q=30;x.font="500 24px Film";x.textAlign="left";for(const[a,b]of[["Wait","#4c78e8"],["Ready","#18a558"],["Peak","#e5a400"],["Drink soon","#f4631e"],["Past","#c2447a"]]){x.strokeStyle=b;x.lineWidth=5;x.beginPath();x.arc(q+10,1050,9,0,7);x.stroke();x.fillStyle="#666668";x.fillText(a,q+30,1058);q+=x.measureText(a).width+56}}
  x.fillStyle="#f3f2f0";x.beginPath();x.roundRect(22,1330,w-44,150,75);x.fill();x.fillStyle="#b0163a";x.beginPath();x.arc(w/2,1405,48,0,7);x.fill();x.fillStyle="#fff";x.fillRect(w/2-20,1402,40,6);x.fillRect(w/2-3,1385,6,40);x.font="500 24px Film";x.textAlign="center";[["Home",110],["Cellar",230],["Wines",w-230],["Journal",w-110]].forEach(([a,p])=>{x.fillStyle=a==="Cellar"?"#111112":"#666668";x.fillText(a,p,1414)});return c}
 function atlas(){const c=new OffscreenCanvas(1500,2000),x=c.getContext("2d");x.textAlign="center";x.textBaseline="middle";x.fillStyle="#fff";x.font="600 104px Film";YR.forEach((y,i)=>y&&x.fillText("’"+y,(i%6+.5)*250,((i/6|0)+.5)*250+6));
@@ -20,7 +20,7 @@ const EV=LIFE.map((l,i)=>i>1&&i<6?[9.26+i*.05,-9,-9]:l&&l.map((y,k)=>y<2010?-9:y
 const bottles=(t,flat)=>LIFE.map((l,i)=>{if(!l)return[0,0,-1,0];const[a,b,c]=EV[i],ins=cl((t-a)/.3),st=ss(b,b+.12,t)+ss(c,c+.12,t),rest=mx(mx(.04,.22,ss(b,b+.1,t)),.5,ss(c,c+.1,t));
  return[mx(3.2*(1-out(ins,3))+rest+.55*Math.max(0,wob(t-b,1,9,6))+.8*Math.max(0,wob(t-c,1,9,5))+wob(t-a-.2,.12,26,9),.03,flat),st,t<a?-1:t<a+.1?0:pop((t-a-.1)/.25),0]});
 let shownYear=0,shownN=190;
-function paint(t){const y=Math.floor(yearAt(t)+1e-6);if(t>5.7&&t<11&&y!==shownYear){shownYear=y;type(3,String(y),{font:"800 100px Film"})}if(t>5.7&&t<14.5){const n=EV.filter(e=>e&&t>e[0]+.15).length,g=t>10.0?1:t>7.45&&t<9.45?2:0;if(n*10+g!==shownN){shownN=n*10+g;up(0,ui(n,g===1,g!==2))}}}
+function paint(t){const y=Math.floor(yearAt(t)+1e-6);if(t>5.7&&t<11&&y!==shownYear){shownYear=y;type(3,String(y),{font:"800 100px Film"})}if(t>5.7&&t<14.5){const n=EV.filter(e=>e&&t>e[0]+.15).length,g=t>10.0?1:0,h=Math.round(8*(1-ss(7.2,7.42,t)+ss(9.45,9.7,t)))/8,id=n*100+g*10+h;if(id!==shownN){shownN=id;up(0,ui(n,g===1,h))}}}
 // ---------- shots ----------
 const avo=(c,A,B,E,C,D,ro,ta,z,o={})=>({s:0,A,B,E:[E[0]||0,E[1]||0,E[2]||1,E[3]||0],C,D,F:[...(Array.isArray(c)?c:col(c)),0],ro,ta,cam:[z,.03],key:SUN,keyc:K,...o});
 function U(t){
@@ -40,7 +40,7 @@ function U(t){
   const key=mv([-1.0,.85,1.0,.05],[Math.cos(day)*1.5,.35+.55*Math.sin(day),.75,.05],run),kc=K.map((v,i)=>v*mx(1,.45+.65*Math.sin(day),run)*[1,mx(1,.93,run),mx(1,.82,run)][i]);
   const w=t<7.1?[.05,-2.40,.5,.72,5]:t<9.98?[.1,3.22,.35,.95,3]:t<11.66?[12.2,3.0,-1.4,2.1,8]:t<12.55?[7.55,1.1,-.6,1.36,6]:[13.3,-.2,1.2,1.75,7];
   let A=[w[0],w[1],w[2],w[3]];const slot=w[4];
-  if(slot===5)A[2]=mx(5.5,.5,out((t-5.90)/.34));if(slot===3){A[1]+=.0;A[3]*=mx(.0,1,pop((t-7.1)/.22))+.10*Math.max(0,1-(y%1)*3)*run;if(t>9.55)A[1]+=9*inn((t-9.55)/.25)}
+  if(slot===5){A[2]=mx(5.5,.5,out((t-5.90)/.34));A[1]-=3.2*inn((t-6.86)/.24)}if(slot===3){A[1]+=.0;A[3]*=mx(.0,1,pop((t-7.1)/.22))+.10*Math.max(0,1-(y%1)*3)*run;if(t>9.55)A[1]+=9*inn((t-9.55)/.25)}
   if(slot===8){A[0]=mx(34,12.2,spr(t-10.16,7,6));if(t>11.42)A[1]+=16*inn((t-11.42)/.22)}if(slot===6)A[1]=mx(-9,1.1,spr(t-11.7,9,7))-20*inn((t-12.2)/.3);if(slot===7)A[1]=mx(14,-.2,out((t-13.05)/.25,2))+wob(t-13.25,.3,24,8)
   // the bottle: comes out of slot A2, grows, turns upright, lands
   const u=t-12.29,e=out(u/.42,2.2),q=io((u-.34)/.62,2.2),sc=mx(.70,3.15,io((u-.05)/.85,2)),th=-Math.PI/2*(1-q),c0=[-1.5,1.85,-1.6*sc+3.3*sc*e],c1=[7.4,-7.65+1.6*sc,3.2];let c=mv(c0,c1,q);c[1]+=3.6*Math.sin(Math.PI*q);
@@ -54,12 +54,13 @@ function U(t){
   ro=mv(ro,[mx(-3.6,3.4,dolly),mx(-.6,2.0,dolly),12.6],ss(6.8,7.5,t));ta=mv(ta,[mx(-.2,.1,dolly),.62,0],ss(6.8,7.5,t));const one=ss(7.35,8.0,t)*(1-io((t-9.42)/.95,2.6));ro=mv(ro,[mx(-1.5,.5,ss(7.4,9.4,t)),2.2,mx(6.2,5.6,ss(7.4,9.4,t))],one);ta=mv(ta,[-.10,2.50,0],one);
   ro=mv(ro,[5.6-2.2*ss(10.6,14,t),2.6,30.5-1.5*ss(10.9,13.9,t)],far);ta=mv(ta,[6.0,1.55,0],far);
   const near=io((t-11.45)/.62,2.6)*(1-io((t-12.37)/.8,2.2));const hero=io((t-12.77)/.72,2.4);ro=mv(ro,[7.4+.9*ss(13.2,14.2,t),-.2,27.5],hero);ta=mv(ta,[9.6,-2.62,2.4],hero);ro=mv(ro,[1.4,2.4,16.5],near);ta=mv(ta,[3.5,.95,0],near);
-  let top=io((t-13.97)/.52,2.6);ro=mv(ro,[7.4,12.6,3.22],top);ta=mv(ta,[7.4,2.4,3.2],top);
+  let top=io((t-13.97)/.52,2.6);ro=mv(ro,[7.4,12.6-9.15*inn((t-14.24)/.26,2),3.22],top);   // it dives onto the capsule until red is all there is
+ ta=mv(ta,[7.4,2.4,3.2],top);
   const shut=ss(7.45,7.9,t)*(1-ss(9.16,9.34,t)),wash=wd===11?.36+6*io((t-nN)/.34,2)*(1-inn((t-9.40)/.2,1.6)):0;for(let i=2;i<6;i++)if(arr[i][2]<0)arr[i][3]=shut;
   return{s:1,arr,A,B:wd?[wd===10?.50:.46,1.80+(1-spr(t-(wd===10?nA:nN),11,7))*-1.6+2.5*inn((t-9.42)/.2),.62,wd===10?.74:1.28]:[...base,u<0?0:sc],C:[1-flat,0,0,0],D:wd?[wash,wd,-1,slot]:[th,.35*(1-q)+.0,u>=0&&u<.5?1:0,slot],E:[mx(0,.14,far),mx(.02,.06,flat),1,far>.001||t>9.5?7.65:0],F:[...mixc(Y,Y,0),0],ro:[ro[0]+sx,ro[1]+sy,ro[2]],ta:[ta[0]+sx,ta[1]+sy,ta[2]],up:top>.6?[0,1-top,-top-.01]:[0,1,0],cam:[mx(1.9,2.15,far),mx(.045,.06,far)],key:mv(key,[-1.0,1.2,.9,.05],far),keyc:kc.map(v=>v*mx(1,.86,far))}}
  if(t>=17.75){const u=t-17.75,sl=spr(u-.75,8,4.5);return avo("#ff9fb2",[1.6,.62-.19*sl,.4,.14*sl],[.75,mx(1,2,ss(.6,1,u)),0,0],[0,Math.max(0,.75*sl)+wob(u,.05,30,9),1],[9,-.98,.36,0],[mx(-.6,.37,spr(u-.05,9,7)),-.5,0,.0],[0,1.0,6.2-.25*u],[0,.98,0],2,{keyc:K.map(v=>v*mx(1,.7,ss(.6,.9,u))),look:{sat:mx(1,.55,ss(.6,.95,u))}})}
- const u=t-14.5,m=io((u-.36)/.62,2.4),pit=u<.18?0:u>.75?9:5.6*Math.pow((u-.18)/.42,1.5),sl=io((u-.75)/.5,2.4),v=(u-.34);                                       // 10. the stone pops, the avocado becomes the logo
- return{s:4,A:[cl(m+wob(u-.78,.10,16,7),0,1.06),pit,(1-m)*-.05+2*Math.PI*0,0],B:[-1.62*sl,.10*sl,0,0],C:[1.15,.12-3.4*(1-spr(u-1.0,8,6.5)),1.75,4],E:[0,0,1,0],D:[0,0,0,0],F:[...mixc("#ff7a59","#ffe9d6",ss(.3,.75,u)),0],ro:[mx(-.9,1.1,ss(.9,3.4,u))*sl,-.15*sl,mx(3.9,8.1,io(u/1.05,2.2))],ta:[0,mx(-.12,-.52,sl),0],cam:[2.2,.02],key:[mx(-.7,-1.5+.62*u,sl),1,1.5,.05],keyc:K.map(v=>v*mx(1,.72,m))}
+ const u=t-14.5,m=io((u-.36)/.62,2.4),pit=u<.26?0:u>.83?9:5.6*Math.pow((u-.26)/.42,1.5),sl=io((u-.75)/.5,2.4),v=(u-.34);                                       // 10. seen from above the bottle is a ring: the capsule pops, the logo stays
+ return{s:4,A:[cl(m+wob(u-.78,.10,16,7),0,1.06),pit,(1-m)*-.05+2*Math.PI*0,0],B:[-1.62*sl,.10*sl,0,0],C:[1.15,.12-3.4*(1-spr(u-1.0,8,6.5)),1.75,4],E:[0,0,1,0],D:[0,0,0,0],F:[...mixc("#ffbd36","#ffe9d6",ss(.3,.75,u)),0],ro:[mx(-.9,1.1,ss(.9,3.4,u))*sl,-.15*sl,mx(mx(1.38,5.55,out(u/.36,2.2)),8.1,io((u-.24)/.81,2.2))],ta:[0,mx(0,-.52,sl),0],cam:[2.2,.02],key:[mx(-.7,-1.5+.62*u,sl),mx(-.6,1,io((u-.1)/.8,2)),1.5,.05],keyc:K.map(v=>v*mx(1,.72,m))}
 }
 const cellp=i=>[i%6-2.5,1.85-(i/6|0)];
 // ---------- 2D layer: small type, sharp, blurred with its own motion ----------

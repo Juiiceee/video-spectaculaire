@@ -13,7 +13,7 @@ float half_(vec3 p,bool pit,out int m){m=10;float b=body(p);if(b>.3)return b;
 vec3 toA(vec3 p){p-=uA.xyz;p.y/=1.-.42*uE.y;p.xz*=1.-.22*uE.y;p.xy=rot(-uA.w)*p.xy;p.yz=rot(uE.x)*p.yz;p.xz=rot(uB.x)*p.xz;return p/uE.z;}
 float avo(vec3 p,out int m){p=toA(p);float o=uB.z;m=10;if(length(p)>1.9)return (length(p)-1.7)*uE.z;
  vec3 a=p+vec3(.60*o,0,0),b=p-vec3(.60*o+uE.w,0,0);b.xz=rot(PI*(1.-o))*b.xz;int q;float d=half_(a,true,m),e=half_(b,false,q);if(e<d){d=e;m=q;}return d*.8*uE.z*(1.-.35*uE.y);}
-vec3 avoCol(vec3 w,int m,out float rough){vec3 p=toA(w);float o=uB.z,r=uB.y;vec3 a=p+vec3(.60*o,0,0),b=p-vec3(.60*o+uE.w,0,0);b.xz=rot(PI*(1.-o))*b.xz;vec3 q=a;if(o>.01){if(p.x>0.)q=b;}else if(p.z>0.)q=b;
+vec3 avoCol(vec3 w,int m,out float rough){vec3 p=toA(w);float o=uB.z,r=uB.y;vec3 a=p+vec3(.60*o,0,0),b=p-vec3(.60*o+uE.w,0,0);b.xz=rot(PI*(1.-o))*b.xz;vec3 q=a;if(o>.01){if(p.x>0.)q=b;}else if(p.z>0.&&r>.95)q=b;
  if(m==11){rough=.28;return mix(hex(0x8A4B22),hex(0x5E2F16),fbm(q*vec3(4,9,4)));}
  float d=body(q),sp=smoothstep(.70,.80,noise(q*46.));
  if(q.z>-.008&&o>.01||length(q-PIT)<.222){rough=.5;float k=clamp(-d/.34,0.,1.);vec3 c=mix(hex(0x7FA52B),hex(0xC9D24A),smoothstep(.03,.22,k));c=mix(c,hex(0xF6E58D),smoothstep(.18,.75,k));c=mix(hex(0x2E3A1C),c,smoothstep(.0,.05,k));
@@ -46,12 +46,10 @@ float bottle(vec3 p,out int m){m=40;float r=length(p.xz);if(r>1.2||p.y>3.8||p.y<
 vec3 toB(vec3 p){p-=uB.xyz;p.yz=rot(-uD.x)*p.yz;p.xz=rot(uD.y)*p.xz;return p;}    // uB: bottle base, w visible. uD.x: lying (pi/2 = neck to camera) .y yaw
 vec3 toP(vec3 p){p-=vec3(uC.y,uC.z,0);p.yz=rot(uC.w)*p.yz;p.xz=rot(uE.x)*p.xz;return p/uE.z;}  // phone pose
 
-// ---------- logo: 2D outline between the avocado and the disc. uA.x morph, uA.y pit out, uA.z turn ----------
-float logo(vec3 p,out int m){m=50;p.xy=rot(uA.z)*p.xy;float k=uA.x;vec2 q=p.xy;float av=prof(q)*1.;float di=length(q)-1.;float o=mix(av,di,k);
- vec2 hc=mix(PIT.xy,vec2(-.212,.212),k);float hr=mix(.215,.64,k);float th=mix(.32,.20,k);
- float d2=max(o,-(length(q-hc)-hr));vec2 w=vec2(d2,abs(p.z)-th)+.09;float d=min(max(w.x,w.y),0.)+length(max(w,0.))-.09;
- if(k<.5){float bowl=length(p-vec3(hc,th))-hr;d=smax(o,abs(p.z)-th,.09);d=smax(d,-bowl,.02);}
- if(uA.y<8.){float s=length(p-vec3(PIT.xy+vec2(.55,-.42)*max(uA.y-.25,0.),th+uA.y))-.205;if(s<d){d=s;m=11;}}return d*.8;}
+// ---------- logo: the bottle seen from above is already a ring. uA.x morph from bottle to logo, uA.y capsule out, uA.z turn ----------
+float logo(vec3 p,out int m){m=50;p.xy=rot(uA.z)*p.xy;float k=uA.x;vec2 q=p.xy,hc=vec2(-.212,.212)*k;float hr=mix(.50,.64,k),th=mix(.32,.20,k);
+ float d2=max(length(q)-1.,-(length(q-hc)-hr));vec2 w=vec2(d2,abs(p.z)-th)+.09;float d=min(max(w.x,w.y),0.)+length(max(w,0.))-.09;
+ if(uA.y<8.){vec3 c=p-vec3(vec2(.55,-.42)*max(uA.y-.25,0.),th+uA.y-.12);c.yz=rot(min(uA.y,3.)*.5)*c.yz;float s=cyl(c.xzy,.48,.24,.04);if(s<d){d=s;m=11;}}return d*.8;}
 
 float solid(vec3 p,out int m){float d,a;int k;m=1;
  if(uScene==0){d=p.y;if(uC.z>0.){{vec3 q=p-vec3(uC.y,uD.x,uD.y);if(uC.w>.5)q=vec3(q.x,-q.z,q.y);q.y+=uD.w*min(q.x*q.x,2.6)*.10+uD.w*.07*sin(q.x*3.);a=type3(q,int(uC.x),uC.z,min(.13,.13*uC.z),min(.03,.05*uC.z))*(1.-.3*uD.w);}if(a<d){d=a;m=2;}}a=avo(p,k);if(a<d){d=a;m=k;}if(uArr[0].w>0.){a=(length((p-uArr[0].xyz))-uArr[0].w)*.95;if(a<d){d=a;m=12;}}return d;}
@@ -67,7 +65,7 @@ vec3 absorb(int m,vec3 p){return vec3(1);}
 Mat material(int m,vec3 p,inout vec3 n){float ro;
  if(m==1)return Mat(uF.rgb,.8,0.,vec3(0));
  if(m==2)return Mat(uScene==0&&uD.z>.5?hex(0xFFF7EA):hex(0x241618),.35,0.,vec3(0));
- if(m==10||m==11){vec3 c=uScene==4?hex(0x7A3E1B):avoCol(p,m,ro);if(uScene==4)ro=.28;if(m==10){vec3 q=p*30.;n=normalize(n+.10*(vec3(noise(q),noise(q+9.),noise(q+19.))-.5)*(ro<.45?1.:.2));}return Mat(c,ro,0.,vec3(0));}
+ if(m==10||m==11){vec3 c=uScene==4?hex(0xB01E42):avoCol(p,m,ro);if(uScene==4)ro=.28;if(m==10){vec3 q=p*30.;n=normalize(n+.10*(vec3(noise(q),noise(q+9.),noise(q+19.))-.5)*(ro<.45?1.:.2));}return Mat(c,ro,0.,vec3(0));}
  if(m==12){vec3 q=(p-uArr[0].xyz)/uArr[0].w;q.yz=rot(uArr[1].x)*q.yz;return Mat(mix(hex(0x83401F),hex(0x5E2F16),smoothstep(.35,.7,fbm(q*vec3(3,7,3)))*uArr[1].y),.3,0.,vec3(0));}
  if(m==20){vec3 q=toP(p);vec4 u=texture(uTex0,vec2((q.x+PH.x)/(2.*PH.x),(PH.y-q.y)/(2.*PH.y)));vec3 c=lin(u.rgb);if(uD.z<-.5)c=mix(c,stat(2.),smoothstep(.04,-.04,length(q.xy-cellp(1))-uD.x));return Mat(c,.6,0.,c*uE.y);}
  if(m==21)return Mat(vec3(.02,.02,.022),.2,0.,vec3(0));
@@ -77,7 +75,7 @@ Mat material(int m,vec3 p,inout vec3 n){float ro;
  if(m==40)return Mat(hex(0x10180F),.06,0.,vec3(0));if(m==41)return Mat(hex(0xB01E42),.3,0.,vec3(0));
  if(m==42){vec3 q=toB(p)/uB.w;float a=atan(q.x,q.z);vec4 u=texture(uTex1,vec2(a/3.5+.5,.5+(1.48-q.y)/1.0*.5));return Mat(lin(u.rgb),.6,0.,vec3(0));}
  if(m==50){vec3 q=p-vec3(uB.xy,0);q.xy=rot(uA.z)*q.xy;float k=uA.x,g=clamp((q.x-q.y)/3.0+.52,0.,1.);vec3 L=g<.45?mix(hex(0xF6C77D),hex(0xD9566E),g/.45):mix(hex(0xD9566E),hex(0x6E1A2B),(g-.45)/.55);
-  float d=clamp(-prof(q.xy)/.34,0.,1.);vec3 c=mix(hex(0x7FA52B),hex(0xC9D24A),smoothstep(.03,.22,d));c=mix(c,hex(0xF6E58D),smoothstep(.18,.75,d));if(n.z<.5)c=mix(c,hex(0x2F3A1C),.8*step(-.03,prof(q.xy)));return Mat(mix(c,L,smoothstep(.2,.9,k)),mix(.5,.16,k),0.,vec3(0));}
+  return Mat(mix(hex(0x171C0C),L,smoothstep(.1,.8,k)),mix(.10,.16,k),0.,vec3(0));}
  return Mat(vec3(.5),.8,0.,vec3(0));}
 vec3 amb(vec3 d){return mix(uF.rgb*.42,vec3(.62,.66,.74)*uE.w*0.+vec3(.60,.63,.70),.5+.5*d.y);}
 vec3 env(vec3 d){vec3 Y=vec3(0,1,0);vec3 c=amb(d)*.45;c+=vec3(3.4,3.2,3.)*bx(d,vec3(-.6,1.,.6),vec3(0,0,1),vec2(.5,.22),.05)+vec3(1.8)*bx(d,vec3(1,.35,.45),Y,vec2(.12,.8),.05)+vec3(1.1)*bx(d,vec3(-1,.2,.2),Y,vec2(.25,.7),.15);return c;}

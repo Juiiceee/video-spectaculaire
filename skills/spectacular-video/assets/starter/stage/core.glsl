@@ -12,7 +12,7 @@ vec2 Q(float d){return fract(vec2(hs(px+d*17.),hs(px.yx+d*31.+5.))+uI*(d<.5?vec2
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float smax(float a,float b,float k){return -smin(-a,-b,k);}
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
-float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float h3(vec3 p){p=fract(p*vec3(.3183099,.3678794,.2360680)+vec3(.1,.37,.71));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}   // one factor per axis, or every texture is its own mirror image
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){return .5*noise(p)+.25*noise(p*2.03+7.)+.125*noise(p*4.1+3.)+.0625*noise(p*8.3);}
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}

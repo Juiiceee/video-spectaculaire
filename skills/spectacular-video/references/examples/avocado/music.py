@@ -1,7 +1,7 @@
 import os,sys;sys.path.insert(0,os.path.expanduser("@SKILLS@/soundtrack/scripts"));os.makedirs("sounds",exist_ok=True)
 from soundtrack import *
 # the score, written from the picture: tease, NOW, deflate, years fly, breath, the pick, logo, gag
-E=[(0,2.6),(2.45,2.8),(2.5,1),(2.98,1.4),(3.0,5),(4.2,4.6),(4.25,1),(5.6,1),(5.75,3.2),(6.9,3.2),(7.1,2.6),(8.9,3.4),(8.96,4.6),(9.4,4.4),(9.9,3.4),(11.35,3.2),(11.5,2.2),(13.1,2.9),(13.25,5),(14.45,4.6),(14.5,2),(15.3,2.4),(15.4,5),(17.7,4.6),(17.75,1),(19.5,1)]
+E=[(0,2.6),(2.45,2.8),(2.5,1),(2.98,1.4),(3.0,5),(4.2,4.6),(4.25,1),(5.6,1),(5.75,3.2),(6.9,3.2),(7.1,2.6),(8.9,3.4),(8.96,4.6),(9.4,4.4),(9.9,3.4),(11.35,3.2),(11.5,2.2),(13.1,2.9),(13.25,5),(14.45,4.6),(14.5,2),(15.3,2.4),(15.4,5),(17.7,4.6),(17.75,1),(17.84,2.6),(18.2,1),(19.5,1)]
 HITS=[.327,3.0,4.25,10.16,12.29,13.25,15.4,17.75]
 def year(y):                                   # second at which the film reaches this year (same easing as film.js)
     v=(y-2010)/16;p=1.7;u=(v/2**(p-1))**(1/p) if v<.5 else 1-((1-v)/2**(p-1))**(1/p);return 7.1+2.35*u
@@ -39,9 +39,10 @@ def foley(m,scale):
     f(cork(62),12.29,-5,-.3);f(whoosh(.8,.55,220,2600,.6),12.33,-13)
     f(hit("glass",5,.7),13.25,-13,.1);f(hit("wood",2.6),13.25,-3,.1);f(hit("type",1.2),13.29,-13,.4)
     f(whoosh(.62,.85,200,3600),13.93,-9);f(tick(84),14.5,-14)
-    f(cork(55),14.68,-5);f(whoosh(.72,.72,110,2600),14.70,-9);f(boom(31),15.12,-9)
+    f(cork(55),14.76,-5);f(whoosh(.64,.72,110,2600),14.78,-9);f(boom(31),15.12,-9)
     f(boom(33,.9),15.4,-3);f(hit("metal",2.2,.6),15.4,-15,-.2);f(glass(scale[0]+24,1.8),15.4,-17,-.2);f(hit("type",2.4),15.56,-7,.3)
-    f(hit("fruit",1.4,.8),17.75,0,.3);f(hit("type",1.2,.6),17.86,-12,-.3);f(slide(.8,52,36),18.48,-13);f(squish(.75),18.46,-7,.3)
+    f(hit("fruit",1.4,.8),17.75,0,.3);f(hit("type",2.4),17.84,-8,-.3);f(hit("wood",1.2,.7),17.84,-13,-.3);f(tick(72),17.86,-16,-.3)   # the last line lands, dry
+    f(slide(.8,52,36),18.48,-13);f(squish(.75),18.46,-7,.3)
 RAMP=[(0,0),(6.35,6.35),(7.05,6.7),(9.45,9.1),(10.31,9.42),(11.55,10.66),(11.89,11.35),(12.44,11.9),(12.95,12.2),(17.2,16.45),(17.95,17.45),(20,19.5)]   # same as film.js
 def mix(bpm=120):
     m=Mix(20,bpm,ramp=RAMP,hits=HITS,silences=[(2.45,3.0),(4.25,5.75),(11.4,13.25),(14.45,15.4),(17.7,19.5)],energy=E);m.stop(10.05,10.15);return m   # a blink of air before "Kve knows when."
@@ -49,7 +50,7 @@ ALL=[(0,2.5),(3,4.25),(5.75,11.45),(13.25,14.5),(15.4,17.75)];BIG=[(3,4.25),(8.0
 only=sys.argv[1:] or ["1","2","3"]
 if "1" in only:                                # brass funk, slap, loud
     m=mix()
-    m.part("Throwback Funk Beat 02",-17,BIG+[(7.1,8.0)],"drums",start=3,fade=(.005,.05));m.part("Throwback Funk Synth Bass",-19,[p for p in ALL if p[0]!=13.25],"bass",start=3,fade=(.005,.06));m.part("Throwback Funk Synth Bass",-17,[(13.25,14.5)],"bass",start=13.25,fade=(.005,.06))
+    m.part("Throwback Funk Beat 02",-17,BIG+[(7.1,8.0)],"drums",start=3,fade=(.005,.05));m.part("Throwback Funk Beat 02",-21,[(5.75,7.1)],"drums",start=3,fade=(.005,.02));m.part("Throwback Funk Synth Bass",-19,[p for p in ALL if p[0]!=13.25],"bass",start=3,fade=(.005,.06));m.part("Throwback Funk Synth Bass",-17,[(13.25,14.5)],"bass",start=13.25,fade=(.005,.06))
     m.part("Electric Funk Guitar 01",-20,[(0,2.5),(5.75,11.45),(15.4,17.75)],pan=-.3,start=0,fade=(.005,.06))
     m.part("Glitter Nights Hi-Hat Topper",-21,[(5.75,8.0),(11.45,13.25)],"drums",pan=.2,start=5.75);m.part("Throwback Funk Brass 01",-18,[p for p in BIG if p[0]!=13.25],start=3,fade=(.005,.12));m.part("Throwback Funk Brass 01",-18,[(13.25,14.5)],start=13.25,fade=(.005,.12));foley(m,[69,72,74,76,79]);m.fx(plink(57,.4),18.95,-13);m.write("sounds/1-brass-funk.m4a")
 if "2" in only:                                # comedy caper: plucked strings, upright bass, brushes
