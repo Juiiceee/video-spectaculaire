@@ -13,7 +13,7 @@ float cursor(vec3 p){return box(toC(p),CS,.07)*uA.w*min(uB.x,1.)*.86;}
 const vec2 CE=vec2(1.02,.86);
 float lean(vec2 i){float k=clamp((i.y*CE.y-uC.z+.5*h1(i.x*3.))/3.8,0.,1.);return 1.16*k*k*(3.-2.*k);}
 float hop(vec2 i){float r=length(i*CE);float b=uC.x*2.-r*.16;return (.75-.7*lean(i))*abs(sin(PI*b))*smoothstep(0.,1.,uC.y-r);}
-float one(vec3 p,vec2 i){float r=length(i*CE);float up=smoothstep(0.,1.6,uC.y-r);if(up<=0.||i.y>uB.w)return 1e3;p-=vec3(i.x*CE.x,hop(i)-(1.-up)*1.1,i.y*CE.y);float a=lean(i);p.z+=CS.z*step(.001,a);p.yz=rot(a)*p.yz;p.z-=CS.z*step(.001,a);return box(p-vec3(0,CS.y,0),CS,.07);}
+float one(vec3 p,vec2 i){float r=length(i*CE);float up=smoothstep(0.,1.6,uC.y-r)*smoothstep(0.,1.,uB.w-i.y+1.);if(up<=0.)return 1e3;p-=vec3(i.x*CE.x,hop(i)-(1.-up)*1.1,i.y*CE.y);float a=lean(i);p.z+=CS.z*step(.001,a);p.yz=rot(a)*p.yz;p.z-=CS.z*step(.001,a);return box(p-vec3(0,CS.y,0),CS,.07);}
 float field(vec3 p){if(p.y>1.9)return p.y-1.6;vec2 i=floor(p.xz/CE+.5);float d=1e3;for(int z=-1;z<=1;z++)d=min(d,one(p,i+vec2(0,z)));vec2 e=.5*CE-abs(p.xz-i*CE);return min(d,max(e.x,0.)+.10);}
 #define GL (uB.w>.5&&uB.w<1.5)
 float solid(vec3 p,out int m){m=1;float d=p.y,a;

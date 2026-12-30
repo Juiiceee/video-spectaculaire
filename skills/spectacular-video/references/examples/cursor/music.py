@@ -2,7 +2,7 @@ import os,sys;sys.path.insert(0,os.path.expanduser("@SKILLS@/soundtrack/scripts"
 from soundtrack import *
 # the score: typing alone, each landing starts something, the dark one is close and quiet, the crowd and the chase climb, stop = nothing, then the machine reveals itself
 E=[(0,1.6),(2.45,2),(2.5,3),(3.9,3),(4.0,1.4),(5.4,1.8),(5.5,2.7),(6.5,2.7),(7.0,3.1),(7.95,3.4),(8.0,4.3),(8.5,5),(9.48,5),(9.5,1),(10.2,1),(10.25,2),(11.9,2.2),(12,1.6),(13.4,2.2),(13.5,4.3),(17.4,4.4),(17.5,4.6),(19.3,4),(19.5,1),(21.75,1)]
-HITS=[2.5,4.0,5.5,7.0,9.5,13.5,14.5,16,17.5,19.95]
+HITS=[2.5,4.0,5.5,7.0,9.5,13.5,15,16.11,17.5,19.95]
 RAMP=[(0,0),(4.65,4.65),(5,5.5),(21.25,21.75)]
 typeT=[.12+i*.098 for i in range(15)];TXT="make me a video"
 def foley(m,sc):
@@ -37,8 +37,10 @@ def foley(m,sc):
     for i,c in enumerate("now film my app"):f(key(.75) if c!=" " else hit("plastic",1.7,.6),12.08+i*.052,-12,-.3+i*.04)
     f(hit("clay",1.2,.5),13,-14);f(whoosh(.55,.7,160,3000,.4),12.98,-11)
     f(hit("stone",5),13.5,-3);f(boom(29,1.2),13.5,-4);f(hit("glass",4,.6),13.5,-14);f(plink(sc[0],.5),13.55,-12);f(noise(.25,900,7000,14),13.55,-17)     # it lands as a screen; its film starts
-    for k in (0,1):f(whoosh(.3,.8,300,4000),14.28+1.5*k,-12);f(hit(('clay','stone')[k],3),14.5+1.5*k,1);f(noise(.05,2000,12000,70),14.5+1.5*k,-8);f(boom(31-2*k,.6),14.5+1.5*k,-6);f(hit('type',2),14.5+1.5*k,-8)      # one film after the other, each on its beat
-    f(cork(62),16,-8,-.2);f(whoosh(.6,.6,220,2600),16,-15);f(hit("glass",4,.7),16.36,-9,.1);f(hit("wood",2.4),16.36,-5,.1)
+    f(whoosh(.3,.8,300,4000),14.78,-12);f(hit("clay",3),15,1);f(noise(.05,2000,12000,70),15,-8);f(boom(31,.6),15,-6);f(hit("type",2),15,-8)      # the tag closes on the second film
+    f(whoosh(.45,.6,220,2600),15.02,-13,-.2);f(hit("plastic",3,.8),15.36,-6,-.1)      # we dive on the meter, the invoice comes out
+    f(modal(140,[(1,1,.3),(2.7,.5,.2)],.7)*(1+np.sin(T(.7)*2*np.pi*34)),15.38,-19,-.1);f(noise(.6,1800,9000,2),15.38,-18,-.1)
+    for k,t in enumerate((16.11,16.36,16.61,16.88)):f(hit("type",1.6),t,(-1,-4,-3,-2)[k],.35);f(tick(sc[k%len(sc)]+12),t,-17,.35)      # one line per day
     f(whoosh(.4,.5,250,2600,.5),17.12,-13);f(hit("clay",2,.9),17.5,-3,.3);f(boom(31,.9),17.5,-5)
     for i in range(16):f(hit("type",.6,.4),17.54+i*.026,-18,.5-i*.07)
     f(hit("clay",1,.5),19.2,-18);f(whoosh(.5,.4,250,2600,-.6),19.46,-17);f(hit("clay",1.6,.8),19.95,-8,-.4)
@@ -46,7 +48,7 @@ def foley(m,sc):
     f(plink(sc[0]-12,1.6),20.74,-12);f(glass(sc[2],1.4),20.74,-22)      # one last note: your turn
     for i in range(3):f(tick(sc[0]),20.95+i*.32,-19,.3)
 def mix(bpm=120):
-    m=Mix(21.25,bpm,ramp=RAMP,hits=HITS,silences=[(0,2.5),(3.9,5.5),(9.5,10.7),(11.8,13.5),(19,21.75)],energy=E);m.stop(14.42,14.5);m.stop(15.92,16);return m   # the picture blinks, so does the music
+    m=Mix(21.25,bpm,ramp=RAMP,hits=HITS,silences=[(0,2.5),(3.9,5.5),(9.5,10.7),(11.8,13.5),(19,21.75)],energy=E);m.stop(14.92,15);m.stop(16.04,16.11);return m   # the picture blinks, so does the music
 UP=[(5.5,9.5),(13.5,19.4)];only=sys.argv[1:] or ["1","2","3"]
 if "1" in only:                                       # hard electro, dry, robotic
     m=mix();m.part("Go Time Beat 01",-16,UP,"drums",start=5.5,fade=(.004,.03));m.part("Go Time Layered Bass",-17,[(2.5,3.95)]+UP+[(12,13)],"bass",start=5.5,fade=(.004,.05))

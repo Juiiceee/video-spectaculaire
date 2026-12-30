@@ -1,6 +1,6 @@
 """python3 film.py new <folder>                    copy the starting kit and install it
 python3 film.py sheet <folder> draft|final [v]      contact sheet, 2 images per second -> sheet.png
-python3 film.py choose <folder> [v]                 draft frames + every sounds/*.m4a -> choose.html
+python3 film.py choose <folder> [v]                 newest picture (draft or film.mp4) + every sounds/*.m4a -> choose.html
 python3 film.py strip <video> <from> <to> [fps]        every frame of a passage side by side -> strip-….png next to the video
 python3 film.py curve <video>                          motion, light, colour and loudness second by second, dead passages -> curve.png
 python3 film.py compare <video A> <video B>            the two films one above the other, 3 images per second -> compare.png
@@ -28,9 +28,11 @@ def sheet(d,fps):
     n,dur=frames(d,fps);k=int(dur*2);c=4 if d.name.endswith("-v") else 5
     o=d.parent/"sheet.png";ff("-v","error","-framerate",fps,"-i",d/"%05d.jpg","-vf",f"fps=2,scale=400:-2,tile={c}x{-(-k//c)}:padding=4","-frames:v",1,o);print(o)
 def choose(d,v):
-    src=d/("draft"+v);frames(src,30);tracks=sorted((d/"sounds").glob("*.m4a"));L=[]
+    src=d/("draft"+v);film=d/f"film{v}.mp4";tracks=sorted((d/"sounds").glob("*.m4a"));L=[]
     if not tracks:sys.exit("sounds/ is empty")
-    (d/"versions").mkdir(exist_ok=True);pic=d/f"versions/image{v}.mp4";ff("-v","error","-framerate",30,"-i",src/"%05d.jpg","-vf",COL,"-crf",20,*TAG,pic)
+    (d/"versions").mkdir(exist_ok=True);pic=d/f"versions/image{v}.mp4";
+    if film.exists() and not (src.exists() and src.stat().st_mtime>film.stat().st_mtime):ff("-v","error","-i",film,"-map","0:v","-vf","scale=1280:-2","-crf",19,*TAG,pic)      # the finished film, unless a draft is newer
+    else:frames(src,30);ff("-v","error","-framerate",30,"-i",src/"%05d.jpg","-vf",COL,"-crf",20,*TAG,pic)
     for s in tracks:o=d/f"versions/{s.stem}{v}.mp4";ff("-v","error","-i",pic,"-i",s,"-map","0:v","-map","1:a","-c","copy","-shortest",o);L.append([f"versions/{o.name}",s.stem.replace("-",". ",1).capitalize()])
     pic.unlink();(d/"choose.html").write_text((KIT/"choose.html").read_text().replace("/*LIST*/[]",json.dumps(L)));print(d/"choose.html")
 def video(p):

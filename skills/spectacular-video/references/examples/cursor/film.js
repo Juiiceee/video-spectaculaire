@@ -1,11 +1,11 @@
-const FILM={dur:21.25,ramp:[[0,0],[4.65,4.65],[5,5.5],[21.25,21.75]],cuts:[7.0,8.0,9.5,12.0,14.5,16,17.5,19.5],look:{bloom:.05,vig:.12}};
+const FILM={dur:21.25,ramp:[[0,0],[4.65,4.65],[5,5.5],[21.25,21.75]],cuts:[7.0,8.0,9.5,12.0,15,17.5,19.5],look:{bloom:.05,vig:.12}};
 const F8={font:"800 100px Film"};
 const TXT=["make me a video","glass","darker","bigger","more","faster","stop.","Spectacular video","your turn","now film my app","how?"];
 const FA=8.0,HW=9.95,CD=10.25,AP=12,LD=13.5,EN=17.5,BY=19.5,LIL="#D6C9FF";let CLIP={},shown="";
-// the screen plays one second of each film really made with these tools: file prefix, start, images, name tag
-const SEG=[["w",LD-.5,90,"Made for Kve, a wine cellar app",1],["f",LD+1,90,"Made for Facio, an invoicing app",0],["k",LD+2.5,80,"Made for Kve, its second film",1]];
+// the screen plays two seconds of each film really made with these tools: file prefix, start, images, name tag
+const SEG=[["w",LD-.5,120,"Made for Kve, a wine cellar app",1],["f",LD+1.5,122,"Made for Facio, an invoicing app",0]];
 async function setup(){TXT.forEach((s,i)=>type(i,s,i===8?{...F8,gap:.045}:F8));for(const[k,,n]of SEG)CLIP[k]=await Promise.all([...Array(n).keys()].map(async i=>createImageBitmap(await(await fetch(`clip-${k}${String(i+1).padStart(3,"0")}.jpg`)).blob())))}
-// their images are not included: clip-w001.jpg, clip-f001.jpg, clip-k001.jpg…, extracted with ffmpeg
+// their images are not included: clip-w001.jpg, clip-f001.jpg…, extracted with ffmpeg
 function paint(t){if(t<LD-.6||t>EN)return;const[k,at,n]=SEG.findLast(g=>t>=g[1])||SEG[0],i=Math.min(n-1,Math.max(0,Math.floor((t-at)*60)));if(k+i===shown)return;shown=k+i;const c=new OffscreenCanvas(1280,720);c.getContext("2d").drawImage(CLIP[k][i],0,0,1280,720);up(0,c)}
 const EM=1.5,BASE=.58*EM,END=(i,em=EM)=>(TY[i].e.at(-1)+.42)*em;
 const X=[0,12.2,20.6,30.6];                                                // centre of each word along the line: one single tracking shot
@@ -48,21 +48,21 @@ function U(t){
   const arr=Array.from({length:64},()=>[0,0,0,0]);arr[60]=[...col(OR),0];arr[61]=[1,0,0,0];
   const j=t<FA?4:t<T0?5:t<HW?6:10,at=j===4?7.02:j===5?FA+.05:j===6?T0:HW,v=t-at,lag=j===5?ss(FA+.3,FA+1.1,t):0;
   letters(j,k=>({y:j>5?0:-1.4*(1-spr(v-k*.03,13,8))-(j===4?1.9*back((t-FA+.26-k*.02)/.2):0),turn:j>5?0:.5*(1-spr(v-k*.03,9,6))+.25*lag*Math.sin(t*22+k),s:j>5?pop((v-k*(j===6?.02:.075))/.12):v-k*.03<0?0:1})).forEach((q,k)=>arr[k]=q);arr[62]=[TXT[j].length,0,0,0];
-  const beat=b%1,ph=(q=>q<.5?q*4:2+(q-.5)*8)(Math.max(0,st-FA-.125)),hop=t<FA+.1?0:mx(0,.98,ss(FA+.1,FA+.45,t))+.95*Math.abs(Math.sin(Math.PI*ph)),push=t<FA+.1?0:1;
+  const beat=b%1,ph=(q=>q<.5?q*4:2+(q-.5)*8)(Math.max(0,st-FA-.125)),lp=cl((t-FA+.28)/.38),hop=t<FA+.1?2.3*Math.sin(Math.PI*lp*.86):mx(.98,.98,0)+.95*Math.abs(Math.sin(Math.PI*ph)),push=t<FA+.1?0:1;
   const f=ss(FA+.05,FA+.8,st),pull=io((t-CD)/1.5,2.2);
   let ro=mv([.6-.5*(t-7),7.5-2.4*out((t-7)/1.2),12.5-1.2*out((t-7)/1.4)],[.55,2.15,hz+8.2-1.0*Math.min(1,run)],f),ta=mv([0,.4,-1.5],[-1.1,2.25,hz-1.8],f);
   if(fr){const o=io((t-HW)/.9,1.6);ro=mv(ro,[2.6,1.75,hz+7.0],o);ta=mv(ta,[-1.0,2.2,hz-1.2],o);ro=mv(ro,[4,9.5,hz+15],pull);ta=mv(ta,[0,0,hz-2],pull)}
   const [sx,sy]=t<7.6?shake(t-7,.12,8):fr?t<T0+.22?shake(t-T0,.10,16):[0,0]:[run*.05*Math.sin(t*50)*f,run*.05*Math.cos(t*43)*f];ro=[ro[0]+sx,ro[1]+sy,ro[2]];
   const w=j===4?[4,-1.1,.58*1.6,1.6]:j===5?[5,-2.45,2.5,1.25]:[j,j===6?-2.75:-2.6,2.72,1.65],show=t<CD+.45?1:0,wz=j===4?2.6:j===5?hz-1.3:hz-.6;
-  return{s:1,arr,A:[hx,hop,hz,t<7.15?.01:1.12*pop((t-7.15)/.3)],B:[1+.22*Math.sin(Math.PI*2*ph)*push,0,-.32*push*Math.cos(Math.PI*ph),t<FA+.1?1:99],C:[b,3+31*out((t-7)/1.4,1.6)+120*ss(FA-.3,FA+.7,t),front,0],D:show?w:[0,0,0,0],E:[0,wz,t>7.6?999:60*inn((t-7)/.42,1.6)+2.2,30],F:[...col("#86CDB2"),0],ro,ta,cam:[mx(2,1.55,run),.045],key:[-.75,1.05,.7,.04],keyc:[1.65,1.55,1.42],
+  return{s:1,arr,A:[hx,hop,hz,t<7.15?.01:1.12*pop((t-7.15)/.3)],B:[1-.34*ss(FA-.46,FA-.3,t)*(1-ss(FA-.3,FA-.2,t))+.22*Math.sin(Math.PI*2*ph)*push,0,-.32*push*Math.cos(Math.PI*ph),t<FA+.4?1+26*io((t-FA+.12)/.42,1.6):99],C:[b,3+31*out((t-7)/1.4,1.6)+120*ss(FA-.3,FA+.7,t),front,0],D:show?w:[0,0,0,0],E:[0,wz,t>7.6?999:60*inn((t-7)/.42,1.6)+2.2,30],F:[...col("#86CDB2"),0],ro,ta,cam:[mx(2,1.55,run),.045],key:[-.75,1.05,.7,.04],keyc:[1.65,1.55,1.42],
    look:{fringe:.006*run*(fr?0:1),code:[inn((t-CD)/.7,1.5),mx(46,64,ss(CD,AP,t)),Math.floor((t-CD)*9),ss(CD+.35,CD+.6,t)*(1-ss(AP-.12,AP,t))],codec:[.42,.56],flash:0}}}
  if(t<EN){                                                                  // scene 2: "now film my app". the cursor jumps and lands as a screen that plays a real film
   const u=t-AP,n=TXT[9].length,wd=TY[9].w/2*EM,tk=k=>.08+k*.052,at=k=>k<0?-wd+.15:(TY[9].e[Math.min(k,n-1)]+.42)*EM;let k=0;while(k<n&&tk(k)<=u)k++;
   const J0=LD-.5,q=cl((t-J0)/.5),v=t-LD,X0=EN-.36,z=cl((t-X0)/.36),e7=END(7,1.06)-.45,ty=k<1?at(-1):mx(at(k-2),at(k-1),out((u-tk(k-1))/.06,3)),m=io((q-.15)/.75,2)*(1-io(z/.85,2));
-  const x=t<J0?ty:t<X0?mx(at(n-1),0,q):mx(0,e7,z),y=t<J0?0:t<X0?4*1.7*q*(1-q):4*1.1*z*(1-z),an=ss(J0-.24,J0,t)*(q<=0)+.5*ss(X0-.16,X0,t)*(z<=0),sq=1-.36*an-(v>0&&z<=0?.13*Math.exp(-v*8)*Math.cos(v*22):0)+.2*Math.sin(Math.PI*q);
+  const x=t<J0?ty:t<X0?mx(at(n-1),0,q):mx(0,e7,z),y=t<J0?0:t<X0?4*1.7*q*(1-q):4*1.1*z*(1-z),an=ss(J0-.24,J0,t)*(q<=0)+.5*ss(X0-.16,X0,t)*(1-ss(0,.35,z)),sq=1-.36*an-(v>0&&z<=0?.13*Math.exp(-v*8)*Math.cos(v*22):0)+.2*Math.sin(Math.PI*q);
   const arr=Array.from({length:64},()=>[0,0,0,0]);arr[60]=[...col(IV),0];arr[61]=[1,0,0,0];letters(9,i=>({y:Math.max(0,wob(t-J0-(n-i)*.02,.2,24,8))-1.7*inn((t-J0-.14-(n-1-i)*.018)/.2),turn:0,s:u<tk(i)?0:pop((u-tk(i))/.12)})).forEach((r,i)=>arr[i]=r);arr[62]=[n,0,0,0];
-  const a=out(u/.85,2),b=ss(J0,LD+.1,t),c=ss(X0,EN,t),[sx,sy]=v>0?shake(v,.10,9):[0,0];let ro=mv([at(-1)+.5,1.0,5.2],[.3,1.5,13.5],a),ta=mv([at(-1),.62,0],[.25,.85,0],a);
-  ro=mv(ro,[1.5-1.1*Math.max(0,v),2.15,17.2-.5*Math.max(0,v)],b);ta=mv(ta,[0,1.95,0],b);const e=io((t-LD-.05)/.5,2.4),kick=Math.max(...[1,2.5].map(q=>t>LD+q?.55*Math.exp(-(t-LD-q)*9):0));ro=mv(ro,[0,2.42,9.12-.05*Math.max(0,v)-kick],e);ta=mv(ta,[0,2.42,0],e);ro=mv(ro,[-1.4,1.5,14.4],c);ta=mv(ta,[0,.15,0],c);
+  const a=out(u/.85,2),b=ss(J0,LD+.1,t),c=ss(X0,EN,t),[sx,sy]=v>0?shake(v,.10,9):[0,0];let ro=mv([at(-1)+.5,1.0,5.2],[.75,1.5,17.6],a),ta=mv([at(-1),.62,0],[.45,.95,0],a);
+  ro=mv(ro,[1.5-1.1*Math.max(0,v),2.15,17.2-.5*Math.max(0,v)],b);ta=mv(ta,[0,1.95,0],b);const e=io((t-LD-.05)/.5,2.4),kick=Math.max(...[1.5].map(q=>t>LD+q?.55*Math.exp(-(t-LD-q)*9):0));ro=mv(ro,[0,2.42,9.12-.05*Math.max(0,v)-kick],e);ta=mv(ta,[0,2.42,0],e);ro=mv(ro,[-1.4,1.5,14.4],c);ta=mv(ta,[0,.15,0],c);
   return{s:2,arr,A:[x,y,0,1],B:[0,0,0,ss(.55,.95,m)],C:[mx(.29*1.02,4.25,m),mx(.5*1.02,2.42,m),mx(.17*1.02,.15,m),sq],D:t<LD?[9,0,BASE,EM]:[0,0,0,0],E:[0,0,v>0?60*inn(v/.5,1.7)+.3:0,30],F:[...col(LIL),0],ro:[ro[0]+sx,ro[1]+sy,ro[2]],ta:[ta[0]+sx,ta[1]+sy,0],cam:[2,.03],key:[-.7,1.1,.85,.05],keyc:[1.5,1.42,1.32],
    look:{code:[1-out(u/.36,1.5),mx(64,40,ss(0,.6,u)),Math.floor(t*9),0],codec:[.5,.52]}}}
  // the name, then an empty line
@@ -77,7 +77,7 @@ const say=(x,s,X,Y,t,a,b,{size=44,w=600,c="#1a1a1e",al="left"}={})=>{if(t<a||t>b
 // name tag, like the cursor of somebody else in a shared document. it opens until it is the whole picture, then closes on the next film's tag
 const tagw=(x,s)=>{x.font="700 56px Film";x.letterSpacing="-1.7px";return x.measureText(s).width+72};
 const box=(x,l,y,w,h,r)=>{x.fillStyle=CO;x.beginPath();x.roundRect(l,y,w,h,[r,r*.15,r,r]);x.fill()};
-function tags(x,t){const i=SEG.findLastIndex(g=>t>=g[1]);if(t<LD+.08||t>=EN)return;const[,a,,s,low]=SEG[i],w=tagw(x,s),y=low?H-190:34,n=SEG[i+1],o=n?inn((t-n[1]+.20)/.18,2.6):0,c=i?1-out((t-a-.02)/.26,3):0,f=Math.max(o,c),k=i?1:spr(t-LD-.08,16,9),q=n?0:inn((t-EN+.56)/.12);
+function tags(x,t){const i=SEG.findLastIndex(g=>t>=g[1]);if(t<LD+.08||t>=EN)return;const[,a,,s,low]=SEG[i],w=tagw(x,s),y=low?H-190:34,n=SEG[i+1],o=n?inn((t-n[1]+.20)/.18,2.6):0,c=i?1-out((t-a-.02)/.26,3):0,f=Math.max(o,c),k=i?1:spr(t-LD-.08,16,9),q=n?0:inn((t-LD-2.6)/.12);
  const m=(p,v)=>p+(v-p)*f;x.save();if(f===0){x.translate(W-90,y);x.scale(k*(1-q)+.001,k*(1-q)+.001);x.translate(90-W,-y)}
  box(x,m(W-90-w,-20),m(y,-20),m(w,W+40),m(104,H+40),26*(1-f)+.01);x.globalAlpha=cl(1-f*5);x.fillStyle="#fff";x.textAlign="left";x.fillText(s,W-90-w+36,y+71);x.restore()}
 function over(x,t){const S=(...a)=>say(x,...a),C={al:"center",c:"#fff"};
