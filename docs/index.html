@@ -32,6 +32,8 @@ button{font:600 17px/1 Geist,system-ui,sans-serif;min-height:48px;padding:0 22px
 .kve{background:#f9d42f}.facio{background:#ff5f42}
 .facio .row{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .end{background:#1f3dff;color:#fff}
+.end a{color:inherit}.end :focus-visible{outline-color:#fff}
+pre{margin:24px 0;padding:20px;overflow-x:auto;border-radius:10px;background:#0003;font:15px/1.7 ui-monospace,Menlo,monospace}
 @media(max-width:800px){.row,.facio .row{grid-template-columns:minmax(0,1fr)}.facio .film{order:-1}.row .film{order:-1}}
 @media(prefers-reduced-motion:reduce){h1 i{animation:none}}
 </style>
@@ -55,8 +57,13 @@ button{font:600 17px/1 Geist,system-ui,sans-serif;min-height:48px;padding:0 22px
 </div></section>
 
 <section class="end"><div>
-  <h2>Coming soon</h2>
-  <p>The skills will be free and open source. You will open Claude Code in your project and ask: “make a video of this project”.</p>
+  <h2>Your turn</h2>
+  <p>The skills are free and open source. You need a Mac, Claude Code, Node.js, Python 3 and ffmpeg. To install them:</p>
+  <pre tabindex="0" aria-label="Install commands"><code>git clone https://github.com/Juiiceee/video-spectaculaire.git
+mkdir -p ~/.claude/skills &amp;&amp; cp -R video-spectaculaire/skills/* ~/.claude/skills/
+pip3 install numpy &amp;&amp; npx playwright-core install chromium</code></pre>
+  <p>Then open Claude Code in your project and ask: “make a video of this project”.</p>
+  <p><a href="https://github.com/Juiiceee/video-spectaculaire">See the code on GitHub</a></p>
 </div></section>
 
 <script>{
