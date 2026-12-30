@@ -25,16 +25,13 @@ a{color:inherit;text-underline-offset:.2em}
 .head{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:clamp(20px,3vw,36px)}
 .film{position:relative}
 video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px}
-button,.go{font:600 17px/1 Geist,system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:10px;background:#1f3dff;color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button{font:600 17px/1 Geist,system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:10px;background:#1f3dff;color:#fff;cursor:pointer}
 :focus-visible{outline:3px solid #17171b;outline-offset:3px}
 .film button{position:absolute;left:50%;bottom:clamp(14px,3vw,36px);transform:translateX(-50%);white-space:nowrap;box-shadow:0 6px 24px #0004}
 .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .kve{background:#f9d42f}.facio{background:#ff5f42}
 .facio .row{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
-.end{background:#1f3dff;color:#fff}.end :focus-visible{outline-color:#fff}
-pre{overflow-x:auto;background:#fff;color:#17171b;border-radius:14px;padding:20px;margin-block:24px 16px;font:15px/1.7 ui-monospace,Menlo,monospace}
-.end button,.end .go{background:#17171b;margin:0 8px 8px 0}
-small{display:block;font-size:14px;margin-top:28px}
+.end{background:#1f3dff;color:#fff}
 @media(max-width:800px){.row,.facio .row{grid-template-columns:minmax(0,1fr)}.facio .film{order:-1}.row .film{order:-1}}
 @media(prefers-reduced-motion:reduce){h1 i{animation:none}}
 </style>
@@ -43,7 +40,6 @@ small{display:block;font-size:14px;margin-top:28px}
   <div class="head">
     <div><h1>Spectacular video<i></i></h1>
     <p>Two Claude Code skills that film your project. Every frame is computed from code, and the music is built from recorded loops.</p></div>
-    <a class="go" href="#install">Install it</a>
   </div>
   <div class="film"><video id="hero" src="film.mp4" poster="film.jpg" muted loop playsinline preload="metadata" aria-label="The skill, filmed by itself, 21 seconds"></video><button>Play with sound</button></div>
 </section>
@@ -58,14 +54,9 @@ small{display:block;font-size:14px;margin-top:28px}
   <div class="film"><video src="facio.mp4" poster="facio.jpg" playsinline preload="none" aria-label="The film for Facio, 20 seconds"></video><button>Play with sound</button></div>
 </div></section>
 
-<section class="end" id="install"><div>
-  <h2>Film yours</h2>
-  <p>You need a Mac, Claude Code, Node.js, Python 3 and ffmpeg. Then open Claude Code in your project and ask: “make a video of this project”.</p>
-<pre id="cmd">git clone https://github.com/Juiiceee/video-spectaculaire.git
-mkdir -p ~/.claude/skills && cp -R video-spectaculaire/skills/* ~/.claude/skills/
-pip3 install numpy && npx playwright-core install chromium</pre>
-  <button id="copy">Copy the commands</button><a class="go" href="https://github.com/Juiiceee/video-spectaculaire">Open on GitHub</a>
-  <small>The code is under the MIT licence. The Kve and Facio names and logos are not.</small>
+<section class="end"><div>
+  <h2>Coming soon</h2>
+  <p>The skills will be free and open source. You will open Claude Code in your project and ask: “make a video of this project”.</p>
 </div></section>
 
 <script>{
@@ -73,6 +64,5 @@ const $=s=>document.querySelector(s),hero=$("#hero"),all=[...document.querySelec
 if(matchMedia("(prefers-reduced-motion:no-preference)").matches)hero.play().catch(()=>{});
 for(const b of document.querySelectorAll(".film button"))b.onclick=()=>{const v=b.previousElementSibling;v.muted=false;v.loop=false;v.controls=true;v.currentTime=0;v.play();b.remove();v.focus()};
 for(const v of all)v.addEventListener("play",()=>{for(const o of all)if(o!==v)o.pause()});
-$("#copy").onclick=async e=>{try{await navigator.clipboard.writeText($("#cmd").textContent);e.target.textContent="Copied"}catch{getSelection().selectAllChildren($("#cmd"));e.target.textContent="Selected: press ⌘C"}setTimeout(()=>e.target.textContent="Copy the commands",2000)};
 }</script>
 </html>
