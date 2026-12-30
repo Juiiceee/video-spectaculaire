@@ -15,7 +15,7 @@ Light is computed on the graphics card, frame by frame, in a headless Chromium. 
 node render.js stills 0.8,4,9 [samples] [v]  -> check/        full size
 node render.js strip 7.6 8.3 [step] [v]      -> check/        every frame of a passage, side by side
 node render.js draft [from to] [fresh] [v]   -> draft/        half size, 30 fps, 10 samples
-node render.js final [from to] [fresh] [v]   -> final/        1080p, 60 fps, 48 samples
+node render.js final [from to] [fresh] [v]   -> final/        1080p, 60 fps, 32 samples
 ```
 A stopped render resumes where it was. If the film changed it refuses: `fresh` redoes everything, `from to` (seconds) redoes one passage. One render at a time: they share the graphics card, and several tabs gain nothing.
 
@@ -63,6 +63,9 @@ Paint an `OffscreenCanvas` and send it with `up(0, canvas)`: a screen, a label, 
 - A film played on a screen must stop before its own next move, or the last image held is a blurred one.
 - `engine.js` keeps one- and two-letter globals (`T TT TY TW TH A P Q L K OV OC GL SR SW SH V W H`) and its helpers (`cl ss mx mv out inn io spr back pop wob fall keys col mixc shake lines letters type up`). Redeclaring one in `film.js` breaks textures with an obscure WebGL error.
 - A free uniform used for two things at once is the classic silent bug. Note what each one carries at the top of `scene.glsl`.
+- **Skip what is far.** Most of the time goes into testing objects the ray will never reach. Before computing an object, compare its bounding sphere with the distance already found: `bool near(vec3 p,vec3 c,float r,float d){vec3 q=p-c;float k=max(d,0.)+r;return dot(q,q)<k*k;}` then `if(near(p,centre,radius,d)){…}`. The picture stays identical, 20 to 30% faster on a table with ten objects. The radius must hold the whole object, turned any way.
+- The engine stops early where the picture is already clean, then removes the grain that is left without touching edges. `FILM.noise` (.012, lower is slower and finer; 0 turns the early stop off) and `FILM.clean` (1.4, 0 turns the cleaner off). Worm-like patterns in a soft shadow: more samples or a higher `clean`. Fine texture washed out: lower `clean`.
+- Each image is drawn in short strokes, so the computer stays usable during a render. A stopped render resumes.
 - Measure with `stills` on one instant of each scene. About 2 s per image at final quality is normal; a scene well above the others deserves lightening.
 
 ## Full examples

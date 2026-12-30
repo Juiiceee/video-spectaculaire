@@ -3,7 +3,7 @@ precision highp float; precision highp sampler2DArray;
 // COMMON BASE, not edited per film. scene.glsl is pasted at the marker and provides shapes, materials and lights.
 uniform vec2 uRes; uniform float uSeed,uT,uI,uShut; uniform int uScene; uniform vec4 uA,uB,uC,uD,uE,uF,uKey,uWipe,uWipe2; uniform vec3 uRo,uTa,uUp,uKeyC; uniform vec2 uCam,uShift;
 uniform vec4 uArr[64];
-uniform sampler2D uTex0,uTex1; uniform sampler2DArray uType; uniform vec4 uTy[16]; out vec4 O;
+uniform sampler2D uTex0,uTex1; uniform sampler2DArray uType; uniform vec4 uTy[16]; uniform sampler2D uNeed; uniform float uGo; layout(location=0) out vec4 O; layout(location=1) out vec4 O2;
 #define PI 3.14159265
 uint rs; vec2 px; float R(){rs=rs*747796405u+2891336453u;uint w=((rs>>((rs>>28u)+4u))^rs)*277803737u;return float((w>>22u)^w)/4294967296.;}
 float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -64,8 +64,8 @@ vec3 trace(vec3 ro,vec3 rd,vec2 uv){vec3 th=vec3(1),c=vec3(0);bool ins=false,sof
  return min(c,vec3(9.));}
 // which part of the picture this shot owns. kind 1: disc (x,y,radius) 2: half plane (angle,offset) 3: slats (angle,progress,count) 4: the film's own mask()
 float own(vec2 uv,vec4 w){if(w.x<.5)return 1.;if(w.x<1.5)return step(length(uv-w.yz),w.w);if(w.x<2.5)return step(uv.x*cos(w.y)+uv.y*sin(w.y),w.z);if(w.x<3.5)return step(fract((uv.x*cos(w.y)+uv.y*sin(w.y))*w.w),w.z);return mask(uv,w);}
-void main(){px=gl_FragCoord.xy;rs=uint(px.x)*1973u+uint(px.y)*9277u+uint(uSeed)*26699u|1u;for(int i=0;i<3;i++)R();
+void main(){px=gl_FragCoord.xy;if(uGo>0.&&texelFetch(uNeed,ivec2(px)/8,0).r*64.<uGo)discard;rs=uint(px.x)*1973u+uint(px.y)*9277u+uint(uSeed)*26699u|1u;for(int i=0;i<3;i++)R();
  vec2 uv=(px+vec2(R(),R())-.5-uRes*.5)/uRes.y;if(R()>=own(uv,uWipe)||R()>=own(uv,uWipe2))discard;
  vec2 g=uv-uShift;vec3 w=normalize(uTa-uRo),u=normalize(cross(w,uUp)),v=cross(u,w),rd=normalize(g.x*u+g.y*v+uCam.x*w),ro=uRo;
  vec3 f=ro+rd*length(uTa-ro)/dot(rd,w);vec2 l=Q(2.);float a=l.x*2.*PI,q=sqrt(l.y)*uCam.y;ro+=(u*cos(a)+v*sin(a))*q;rd=normalize(f-ro);
- O=vec4(trace(ro,rd,uv),1.);}
+ vec3 c=trace(ro,rd,uv);float y=dot(min(c,vec3(2.)),vec3(.3333));O=vec4(c,1.);O2=vec4(y*y,y,0.,1.);}
