@@ -39,8 +39,11 @@ def foley(m,sc):
     f(hit("clay",1.2,.5),13,-14);f(whoosh(.55,.7,160,3000,.4),12.98,-11)
     f(hit("stone",5),13.5,-3);f(boom(29,1.2),13.5,-4);f(hit("glass",4,.6),13.5,-14);f(plink(sc[0],.5),13.55,-12);f(noise(.25,900,7000,14),13.55,-17)     # it lands as a screen; its film starts
     f(whoosh(.3,.8,300,4000),14.78,-12);f(hit("clay",3),15,1);f(noise(.05,2000,12000,70),15,-8);f(boom(31,.6),15,-6);f(hit("type",2),15,-8)      # the tag closes on the second film
-    f(tick(sc[2]),15.12,-16,.2);f(whoosh(.5,.7,220,2600),15.8,-12,-.2);f(hit("plastic",3,.8),16.28,-2,-.1)      # the meter is stopped, we dive on it, the invoice comes out
-    f(modal(140,[(1,1,.3),(2.7,.5,.2)],.7)*(1+np.sin(T(.7)*2*np.pi*34)),16.3,-17,-.1);f(noise(.6,1800,9000,2),16.3,-16,-.1);f(hit("paper",2),16.95,-12,-.1)
+    tick(sc[2]);whoosh(.5,.7,220,2600);hit("plastic",3,.8);modal(140,[(1,1,.3),(2.7,.5,.2)],.7);noise(.6,1800,9000,2);hit("paper",2);st=rng.bit_generator.state      # same draw as the first version: every later sound stays as it was
+    f(whoosh(.2,.7,250,2800),15.05,-16);f(hit("stone",5,1),15.25,-3);f(hit("wood",3,.9),15.25,-9)      # the total slams, the cubes jump
+    for i in range(50):f(hit("clay",rng.uniform(.2,.5),.5),15.27+.4*(i/50)**1.3,-20+rng.uniform(-3,2),rng.uniform(-.6,.6))
+    for i in range(80):f(hit("clay",rng.uniform(.2,.6),.7),16.3+.38*(i/80)**.9,-16+rng.uniform(-4,2)+3*i/80,rng.uniform(-.7,.7))   # they rain down and make the code
+    f(hit("wood",1.6,.8),16.7,-9);f(plink(sc[2]+12,.4),16.71,-16);rng.bit_generator.state=st
     f(whoosh(.4,.5,250,2600,.5),17.12,-13);f(hit("clay",2,.9),17.5,-3,.3);f(boom(31,.9),17.5,-5)
     for i in range(16):f(hit("type",.6,.4),17.54+i*.026,-18,.5-i*.07)
     f(hit("clay",1,.5),19.2,-18);f(whoosh(.5,.4,250,2600,-.6),19.46,-17);f(hit("clay",1.6,.8),19.95,-8,-.4)
